@@ -1,0 +1,155 @@
+import type { PricingRecord } from './types'
+
+export function generate417MockData(): PricingRecord[] {
+  const providers = [
+    'CoxHealth Springfield',
+    'Mercy Hospital Springfield',
+    'Jordan Valley Community Health Center',
+    'CoxHealth South',
+    'Mercy Orthopedic Hospital',
+    'Ozarks Community Hospital',
+    'St. John\'s Mercy Hospital',
+    'Springfield Surgical Center',
+    'Advanced Care Imaging',
+    'Ozark Medical Center'
+  ]
+
+  const procedures = [
+    { name: 'MRI - Brain', cpt: '70553', basePrice: 2800, variance: 0.35 },
+    { name: 'MRI - Knee', cpt: '73721', basePrice: 1950, variance: 0.30 },
+    { name: 'MRI - Spine (Lumbar)', cpt: '72148', basePrice: 2400, variance: 0.32 },
+    { name: 'CT Scan - Chest', cpt: '71250', basePrice: 1200, variance: 0.28 },
+    { name: 'CT Scan - Abdomen', cpt: '74150', basePrice: 1400, variance: 0.30 },
+    { name: 'X-Ray - Chest', cpt: '71046', basePrice: 180, variance: 0.25 },
+    { name: 'X-Ray - Hand', cpt: '73130', basePrice: 150, variance: 0.22 },
+    { name: 'Ultrasound - Abdomen', cpt: '76700', basePrice: 450, variance: 0.28 },
+    { name: 'Mammogram - Screening', cpt: '77067', basePrice: 320, variance: 0.20 },
+    { name: 'Colonoscopy - Diagnostic', cpt: '45378', basePrice: 3200, variance: 0.40 },
+    { name: 'Colonoscopy - with Biopsy', cpt: '45380', basePrice: 3800, variance: 0.42 },
+    { name: 'Upper Endoscopy', cpt: '43235', basePrice: 2900, variance: 0.38 },
+    { name: 'Knee Arthroscopy', cpt: '29881', basePrice: 8500, variance: 0.45 },
+    { name: 'Hip Replacement - Total', cpt: '27130', basePrice: 35000, variance: 0.35 },
+    { name: 'Knee Replacement - Total', cpt: '27447', basePrice: 32000, variance: 0.38 },
+    { name: 'Carpal Tunnel Release', cpt: '64721', basePrice: 4200, variance: 0.30 },
+    { name: 'Cataract Surgery', cpt: '66984', basePrice: 3600, variance: 0.25 },
+    { name: 'Hernia Repair - Inguinal', cpt: '49505', basePrice: 6800, variance: 0.35 },
+    { name: 'Appendectomy - Laparoscopic', cpt: '44970', basePrice: 12000, variance: 0.40 },
+    { name: 'Gallbladder Removal', cpt: '47562', basePrice: 14500, variance: 0.42 },
+    { name: 'Hysterectomy - Laparoscopic', cpt: '58570', basePrice: 16000, variance: 0.38 },
+    { name: 'C-Section Delivery', cpt: '59510', basePrice: 18000, variance: 0.35 },
+    { name: 'Vaginal Delivery', cpt: '59400', basePrice: 10500, variance: 0.32 },
+    { name: 'Tonsillectomy', cpt: '42825', basePrice: 5200, variance: 0.30 },
+    { name: 'Cardiac Catheterization', cpt: '93458', basePrice: 18500, variance: 0.45 },
+    { name: 'Coronary Artery Bypass', cpt: '33533', basePrice: 85000, variance: 0.40 },
+    { name: 'Angioplasty - Coronary', cpt: '92928', basePrice: 28000, variance: 0.42 },
+    { name: 'Pacemaker Insertion', cpt: '33206', basePrice: 42000, variance: 0.38 },
+    { name: 'Spinal Fusion - Lumbar', cpt: '22612', basePrice: 55000, variance: 0.45 },
+    { name: 'ACL Reconstruction', cpt: '29888', basePrice: 15000, variance: 0.40 },
+    { name: 'Rotator Cuff Repair', cpt: '29827', basePrice: 12500, variance: 0.38 },
+    { name: 'Emergency Room Visit - Level 4', cpt: '99284', basePrice: 1800, variance: 0.50 },
+    { name: 'Emergency Room Visit - Level 5', cpt: '99285', basePrice: 2800, variance: 0.55 },
+    { name: 'Office Visit - New Patient', cpt: '99203', basePrice: 180, variance: 0.20 },
+    { name: 'Office Visit - Established', cpt: '99213', basePrice: 120, variance: 0.18 },
+    { name: 'Annual Wellness Exam', cpt: '99387', basePrice: 250, variance: 0.15 },
+    { name: 'Physical Therapy - Evaluation', cpt: '97161', basePrice: 220, variance: 0.25 },
+    { name: 'Physical Therapy - Session', cpt: '97110', basePrice: 150, variance: 0.22 },
+    { name: 'Blood Test - Basic Metabolic', cpt: '80048', basePrice: 85, variance: 0.20 },
+    { name: 'Blood Test - Comprehensive', cpt: '80053', basePrice: 120, variance: 0.22 },
+    { name: 'Lipid Panel', cpt: '80061', basePrice: 95, variance: 0.18 },
+    { name: 'Hemoglobin A1C', cpt: '83036', basePrice: 65, variance: 0.15 },
+    { name: 'TSH Test', cpt: '84443', basePrice: 75, variance: 0.18 },
+    { name: 'Vitamin D Test', cpt: '82306', basePrice: 95, variance: 0.20 },
+    { name: 'PSA Test', cpt: '84153', basePrice: 80, variance: 0.18 },
+    { name: 'Echocardiogram', cpt: '93306', basePrice: 1400, variance: 0.30 },
+    { name: 'Stress Test - Cardiac', cpt: '93015', basePrice: 950, variance: 0.28 },
+    { name: 'Sleep Study', cpt: '95810', basePrice: 2200, variance: 0.35 },
+    { name: 'Bone Density Scan', cpt: '77080', basePrice: 280, variance: 0.22 },
+    { name: 'Allergy Testing - Skin', cpt: '95004', basePrice: 350, variance: 0.25 }
+  ]
+
+  const insurancePlans = [
+    'Blue Cross Blue Shield PPO',
+    'UnitedHealthcare PPO',
+    'Cigna PPO',
+    'Aetna PPO',
+    'Humana PPO',
+    'Anthem Blue Cross',
+    'Medicare Advantage',
+    'Medicaid'
+  ]
+
+  const locations = [
+    'Springfield, MO',
+    'Nixa, MO',
+    'Ozark, MO',
+    'Republic, MO',
+    'Branson, MO',
+    'Joplin, MO'
+  ]
+
+  const records: PricingRecord[] = []
+
+  providers.forEach(provider => {
+    const providerLocation = locations[Math.floor(Math.random() * locations.length)]
+    
+    procedures.forEach(procedure => {
+      const shouldInclude = Math.random() > 0.3
+      if (!shouldInclude) return
+
+      const varianceFactor = 1 + (Math.random() - 0.5) * procedure.variance
+      const negotiatedRate = Math.round(procedure.basePrice * varianceFactor)
+      
+      const cashVariance = 0.85 + Math.random() * 0.3
+      const cashPrice = Math.round(procedure.basePrice * cashVariance)
+
+      insurancePlans.forEach(plan => {
+        const shouldIncludePlan = Math.random() > 0.4
+        if (!shouldIncludePlan) return
+
+        const planVariance = 0.9 + Math.random() * 0.2
+        const planRate = Math.round(negotiatedRate * planVariance)
+
+        records.push({
+          id: crypto.randomUUID(),
+          sourceId: 'mock-417-data',
+          providerName: provider,
+          procedureName: procedure.name,
+          procedureCode: procedure.cpt,
+          cptCode: procedure.cpt,
+          negotiatedRate: planRate,
+          cashPrice: cashPrice,
+          insurancePlan: plan,
+          location: providerLocation,
+          description: `${procedure.name} at ${provider}`
+        })
+      })
+
+      records.push({
+        id: crypto.randomUUID(),
+        sourceId: 'mock-417-data',
+        providerName: provider,
+        procedureName: procedure.name,
+        procedureCode: procedure.cpt,
+        cptCode: procedure.cpt,
+        negotiatedRate: negotiatedRate,
+        cashPrice: cashPrice,
+        location: providerLocation,
+        description: `${procedure.name} at ${provider}`
+      })
+    })
+  })
+
+  return records
+}
+
+export function getMockDataSource() {
+  return {
+    id: 'mock-417-data',
+    name: 'Springfield MO (417 Area) Healthcare Pricing',
+    type: 'health-system' as const,
+    uploadDate: new Date().toISOString(),
+    status: 'active' as const,
+    recordCount: 0,
+    fileName: 'springfield-mo-pricing.csv',
+  }
+}

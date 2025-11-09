@@ -1,10 +1,12 @@
 import { useKV } from '@github/spark/hooks'
-import { Database, Users, User } from '@phosphor-icons/react'
+import { Database, Users, User, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { HealthcareWorkerPortal } from '@/components/HealthcareWorkerPortal'
 import { PatientExperience } from '@/components/PatientExperience'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, UserRole } from '@/lib/types'
+import { generate417MockData, getMockDataSource } from '@/lib/mock-data'
+import { toast } from 'sonner'
 
 function App() {
   const [userRole, setUserRole] = useKV<UserRole>('user-role', 'patient')
@@ -12,6 +14,31 @@ function App() {
   const [pricingRecords, setPricingRecords] = useKV<PricingRecord[]>('health-pricing-records', [])
   const [chatMessages, setChatMessages] = useKV<ChatMessage[]>('health-chat-history', [])
   const [comparisonItems, setComparisonItems] = useKV<ComparisonItem[]>('health-comparison-items', [])
+
+  const handleLoadMockData = () => {
+    const mockRecords = generate417MockData()
+    const mockSource = getMockDataSource()
+    
+    mockSource.recordCount = mockRecords.length
+    
+    setDataSources((current) => {
+      const sources = current || []
+      const exists = sources.some(source => source.id === mockSource.id)
+      if (exists) {
+        toast.warning('Mock data already loaded')
+        return sources
+      }
+      return [...sources, mockSource]
+    })
+    
+    setPricingRecords((current) => {
+      const records = current || []
+      const filtered = records.filter(record => record.sourceId !== mockSource.id)
+      return [...filtered, ...mockRecords]
+    })
+    
+    toast.success(`Loaded ${mockRecords.length} pricing records from Springfield, MO (417 area)`)
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -76,12 +103,18 @@ function App() {
                 ? 'Import pricing data to get started with data analysis and reporting'
                 : 'No pricing data has been imported yet. Switch to Healthcare Worker mode to import data'}
             </p>
-            {userRole === 'patient' && (
-              <Button variant="outline" onClick={() => setUserRole('healthcare-worker')}>
-                <Users size={18} className="mr-2" />
-                Switch to Healthcare Worker
+            <div className="flex gap-3 justify-center">
+              {userRole === 'patient' && (
+                <Button variant="outline" onClick={() => setUserRole('healthcare-worker')}>
+                  <Users size={18} className="mr-2" />
+                  Switch to Healthcare Worker
+                </Button>
+              )}
+              <Button variant="default" onClick={handleLoadMockData}>
+                <Sparkle size={18} className="mr-2" weight="fill" />
+                Load Sample Data (417 Area)
               </Button>
-            )}
+            </div>
           </Card>
         )}
       </main>
