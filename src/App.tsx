@@ -1,10 +1,11 @@
 import { useKV } from '@github/spark/hooks'
 import { useEffect } from 'react'
-import { Database, Users, User } from '@phosphor-icons/react'
+import { Database, SignOut } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { HealthcareWorkerPortal } from '@/components/HealthcareWorkerPortal'
 import { PatientExperience } from '@/components/PatientExperience'
-import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, UserRole } from '@/lib/types'
+import { Login } from '@/components/Login'
+import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, AuthenticatedUser } from '@/lib/types'
 import { 
   generate417MockData, 
   getMockDataSource,
@@ -19,7 +20,7 @@ import {
 } from '@/lib/mock-data'
 
 function App() {
-  const [userRole, setUserRole] = useKV<UserRole>('user-role', 'patient')
+  const [authenticatedUser, setAuthenticatedUser] = useKV<AuthenticatedUser | null>('authenticated-user', null)
   const [dataSources, setDataSources] = useKV<DataSource[]>('health-data-sources', [])
   const [pricingRecords, setPricingRecords] = useKV<PricingRecord[]>('health-pricing-records', [])
   const [chatMessages, setChatMessages] = useKV<ChatMessage[]>('health-chat-history', [])
@@ -57,6 +58,18 @@ function App() {
   const handleLoadAllRegions = () => {
   }
 
+  const handleLogin = (user: AuthenticatedUser) => {
+    setAuthenticatedUser(user)
+  }
+
+  const handleLogout = () => {
+    setAuthenticatedUser(null)
+  }
+
+  if (!authenticatedUser) {
+    return <Login onLogin={handleLogin} />
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
@@ -71,29 +84,31 @@ function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-4">
+            <div className="text-right">
+              <p className="text-sm font-medium">
+                {authenticatedUser.role === 'patient' 
+                  ? authenticatedUser.patient?.name 
+                  : authenticatedUser.healthcareWorker?.name}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {authenticatedUser.role === 'patient' ? 'Patient' : 'Healthcare Worker'}
+              </p>
+            </div>
             <Button
-              variant={userRole === 'patient' ? 'default' : 'outline'}
-              onClick={() => setUserRole('patient')}
+              variant="outline"
+              onClick={handleLogout}
               size="sm"
             >
-              <User size={18} className="mr-2" />
-              Patient
-            </Button>
-            <Button
-              variant={userRole === 'healthcare-worker' ? 'default' : 'outline'}
-              onClick={() => setUserRole('healthcare-worker')}
-              size="sm"
-            >
-              <Users size={18} className="mr-2" />
-              Healthcare Worker
+              <SignOut size={18} className="mr-2" />
+              Sign Out
             </Button>
           </div>
         </div>
       </header>
 
       <main className="container mx-auto p-6 md:p-8">
-        {userRole === 'healthcare-worker' ? (
+        {authenticatedUser.role === 'healthcare-worker' ? (
           <HealthcareWorkerPortal
             dataSources={dataSources || []}
             setDataSources={setDataSources}

@@ -1,5 +1,26 @@
 export type UserRole = 'patient' | 'healthcare-worker'
 
+export interface Patient {
+  id: string
+  name: string
+  email: string
+  dateOfBirth: string
+  password: string
+}
+
+export interface HealthcareWorker {
+  id: string
+  name: string
+  email: string
+  password: string
+}
+
+export interface AuthenticatedUser {
+  role: UserRole
+  patient?: Patient
+  healthcareWorker?: HealthcareWorker
+}
+
 export type DataSourceType = 'employer' | 'carrier' | 'health-system'
 
 export type DataSourceStatus = 'active' | 'processing' | 'error' | 'stale'

@@ -12,12 +12,19 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 
 ## Essential Features
 
+### Authentication System
+- **Functionality**: Secure login for patients and healthcare workers with separate login forms and seeded test accounts
+- **Purpose**: Ensure data privacy and provide role-based access to appropriate features
+- **Trigger**: User visits application without active session
+- **Progression**: Select login type (Patient/Healthcare Worker) → Enter credentials → Validate → Access role-specific dashboard → Session persists → Sign out when done
+- **Success criteria**: Successful authentication with test accounts; secure session persistence; clear user identification in header; graceful sign-out
+
 ### Dual Experience Architecture
-- **Functionality**: Role-based interface switching between Healthcare Worker Portal and Patient Experience
+- **Functionality**: Role-based interface switching between Healthcare Worker Portal and Patient Experience based on authenticated user
 - **Purpose**: Serve distinct user needs - data management/analytics for workers, cost transparency/wellness for patients
-- **Trigger**: User selects role toggle in header (Patient or Healthcare Worker)
-- **Progression**: Select role → Interface adapts → Features filtered to role-appropriate tools → Data persists across role switches
-- **Success criteria**: Seamless role switching; clear visual distinction between experiences; appropriate feature access per role
+- **Trigger**: User authenticates with patient or healthcare worker credentials
+- **Progression**: Login → Interface loads role-appropriate view → Features filtered to role permissions → Data persists across sessions
+- **Success criteria**: Automatic role detection from authentication; clear visual distinction between experiences; appropriate feature access per role
 
 ## Healthcare Worker Portal Features
 
