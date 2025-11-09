@@ -12,7 +12,7 @@ export async function queryAIAssistant(
     .map(msg => `${msg.role}: ${msg.content}`)
     .join('\n')
 
-  const prompt = `You are a healthcare cost transparency assistant helping patients understand medical pricing.
+  const promptText = `You are a healthcare cost transparency assistant helping patients understand medical pricing.
 
 Available Data Context:
 ${contextSummary}
@@ -32,9 +32,17 @@ Instructions:
 - Compare costs when multiple options exist
 - Be empathetic about healthcare cost concerns
 
-Provide a helpful, conversational response:`
+Formatting:
+- Use **bold text** for important headings or key terms
+- Write in short, clear sentences
+- Use bullet points sparingly - only when listing 2-3 specific items
+- Most content should be in paragraph form for better readability
+- Keep the response concise and patient-friendly
+- Avoid medical jargon - explain everything in everyday language
 
-  const response = await window.spark.llm(prompt, 'gpt-4o')
+Provide a helpful, conversational response in markdown format:`
+
+  const response = await window.spark.llm(promptText, 'gpt-4o')
   
   const citations = extractCitations(response, pricingData)
   
@@ -126,12 +134,12 @@ ${record.negotiatedRate ? `Negotiated Rate: $${record.negotiatedRate}` : ''}
 ${record.cashPrice ? `Cash Price: $${record.cashPrice}` : ''}
 ${record.insurancePlan ? `Insurance Plan: ${record.insurancePlan}` : ''}
 
-Provide a brief (2-3 sentences) explanation of:
+Provide a brief (2-3 sentences) explanation covering:
 1. What this procedure typically involves
 2. What the pricing means for a patient
 3. Any important considerations about this cost
 
-Be concise, empathetic, and avoid medical jargon.`
+Be concise, empathetic, and avoid medical jargon. Format your response in markdown with **bold text** for key terms.`
 
   return await window.spark.llm(prompt, 'gpt-4o-mini')
 }

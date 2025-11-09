@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { MarkdownContent } from '@/components/MarkdownContent'
 import type { ComparisonItem } from '@/lib/types'
 import { formatCurrency } from '@/lib/data-parser'
 import { formatDistance } from '@/lib/location-utils'
@@ -93,9 +94,9 @@ export function ComparisonView({
 
       {aiComparison && !isLoadingComparison && (
         <Alert className="border-accent/20 bg-accent/5">
-          <Sparkle size={16} className="text-accent shrink-0" weight="fill" />
-          <AlertDescription className="ml-2 whitespace-pre-line leading-relaxed">
-            {aiComparison}
+          <Sparkle size={16} className="text-accent shrink-0 mt-1" weight="fill" />
+          <AlertDescription className="ml-2">
+            <MarkdownContent content={aiComparison} />
           </AlertDescription>
         </Alert>
       )}

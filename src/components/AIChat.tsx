@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
+import { MarkdownContent } from '@/components/MarkdownContent'
 import type { ChatMessage } from '@/lib/types'
 
 interface AIChatProps {
@@ -88,9 +89,9 @@ export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
               ) : (
                 <div className="max-w-[90%] flex flex-col gap-2">
                   <Card className="p-4">
-                    <div className="flex items-start gap-2 mb-2">
+                    <div className="flex items-start gap-2">
                       <Sparkle size={16} className="text-accent shrink-0 mt-1" weight="fill" />
-                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                      <MarkdownContent content={message.content} />
                     </div>
                   </Card>
                   {message.citations && message.citations.length > 0 && (
