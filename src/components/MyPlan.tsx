@@ -24,13 +24,10 @@ export function MyPlan() {
   const [isVerifying, setIsVerifying] = useState(false)
   const [verificationError, setVerificationError] = useState<string | null>(null)
   const [showSamplePlans, setShowSamplePlans] = useState(false)
-  const [isInitialLoad, setIsInitialLoad] = useState(true)
+  const [isCheckingData, setIsCheckingData] = useState(true)
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsInitialLoad(false)
-    }, 100)
-    return () => clearTimeout(timer)
+    setIsCheckingData(false)
   }, [healthPlan])
 
   const handleEditOpen = () => {
@@ -153,19 +150,20 @@ export function MyPlan() {
     })
   }
 
+  if (isCheckingData) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16">
+        <Card className="w-full max-w-2xl">
+          <CardContent className="flex flex-col items-center justify-center py-12 px-6">
+            <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
+            <p className="text-muted-foreground">Loading your plan...</p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
   if (!healthPlan) {
-    if (isInitialLoad) {
-      return (
-        <div className="flex flex-col items-center justify-center py-16">
-          <Card className="w-full max-w-2xl">
-            <CardContent className="flex flex-col items-center justify-center py-12 px-6">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
-              <p className="text-muted-foreground">Loading your plan...</p>
-            </CardContent>
-          </Card>
-        </div>
-      )
-    }
 
     const samplePlans = getSampleInsurancePlans()
 
