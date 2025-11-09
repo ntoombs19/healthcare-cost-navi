@@ -3,7 +3,6 @@ import { PaperPlaneRight, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
 import { MarkdownContent } from '@/components/MarkdownContent'
@@ -40,9 +39,9 @@ export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
   ]
 
   return (
-    <div className="flex h-full flex-col gap-4">
-      <ScrollArea className="flex-1">
-        <div className="flex flex-col gap-4 pr-4">
+    <div className="flex h-full flex-col">
+      <div className="flex-1 min-h-0 overflow-y-auto mb-4 pr-2">
+        <div className="flex flex-col gap-4">
           {messages.length === 0 && (
             <Card className="p-6 border-accent/20 bg-accent/5">
               <div className="flex items-start gap-3">
@@ -125,9 +124,9 @@ export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
           )}
           <div ref={messagesEndRef} />
         </div>
-      </ScrollArea>
+      </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} className="flex gap-2 shrink-0">
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}

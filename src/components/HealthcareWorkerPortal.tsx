@@ -136,14 +136,14 @@ export function HealthcareWorkerPortal({
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-lg">
-              <SheetHeader>
+            <SheetContent className="w-full sm:max-w-lg flex flex-col p-0">
+              <SheetHeader className="px-6 pt-6 pb-4 shrink-0">
                 <SheetTitle className="flex items-center gap-2">
                   <Sparkle size={20} weight="fill" className="text-accent" />
                   AI Financial Navigator
                 </SheetTitle>
               </SheetHeader>
-              <div className="mt-6 h-[calc(100vh-8rem)]">
+              <div className="flex-1 min-h-0 px-6 pb-6">
                 <AIChat
                   messages={workerChatMessages}
                   onSendMessage={handleSendMessage}
