@@ -93,8 +93,8 @@ export function ComparisonView({
 
       {aiComparison && !isLoadingComparison && (
         <Alert className="border-accent/20 bg-accent/5">
-          <Sparkle size={16} className="text-accent" weight="fill" />
-          <AlertDescription className="ml-2">
+          <Sparkle size={16} className="text-accent shrink-0" weight="fill" />
+          <AlertDescription className="ml-2 whitespace-pre-line leading-relaxed">
             {aiComparison}
           </AlertDescription>
         </Alert>
