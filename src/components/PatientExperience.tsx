@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { MagnifyingGlass, ArrowsLeftRight, Heart } from '@phosphor-icons/react'
+import { MagnifyingGlass, ArrowsLeftRight, ChatCircle } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { SearchResults } from '@/components/SearchResults'
 import { ComparisonView } from '@/components/ComparisonView'
@@ -37,7 +38,6 @@ export function PatientExperience({
   const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null)
   const [isLoadingComparison, setIsLoadingComparison] = useState(false)
   const [chatFlyoutOpen, setChatFlyoutOpen] = useState(false)
-  const [activeChatMessages, setActiveChatMessages] = useState<ChatMessage[]>([])
   const [isChatLoading, setIsChatLoading] = useState(false)
 
   const handleSearch = useCallback((query: string) => {
@@ -77,8 +77,7 @@ export function PatientExperience({
       timestamp: new Date().toISOString(),
     }
 
-    const newMessages = [...activeChatMessages, userMessage]
-    setActiveChatMessages(newMessages)
+    setChatMessages(current => [...current, userMessage])
     setChatFlyoutOpen(true)
     setIsChatLoading(true)
 
@@ -93,12 +92,10 @@ export function PatientExperience({
         citations: [`${record.providerName} - ${record.procedureName}`],
       }
 
-      const updatedMessages = [...newMessages, assistantMessage]
-      setActiveChatMessages(updatedMessages)
-      setChatMessages(current => [...current, userMessage, assistantMessage])
+      setChatMessages(current => [...current, assistantMessage])
     } catch (error) {
       toast.error('Failed to generate explanation')
-      setActiveChatMessages(activeChatMessages)
+      setChatMessages(current => current.slice(0, -1))
     } finally {
       setLoadingExplainId(null)
       setIsChatLoading(false)
@@ -113,15 +110,14 @@ export function PatientExperience({
       timestamp: new Date().toISOString(),
     }
 
-    const newMessages = [...activeChatMessages, userMessage]
-    setActiveChatMessages(newMessages)
+    setChatMessages(current => [...current, userMessage])
     setIsChatLoading(true)
 
     try {
       const { response, citations } = await queryAIAssistant(
         content,
         pricingRecords,
-        newMessages
+        chatMessages
       )
       
       const assistantMessage: ChatMessage = {
@@ -132,12 +128,10 @@ export function PatientExperience({
         citations: citations.length > 0 ? citations : undefined,
       }
 
-      const updatedMessages = [...newMessages, assistantMessage]
-      setActiveChatMessages(updatedMessages)
-      setChatMessages(current => [...current, userMessage, assistantMessage])
+      setChatMessages(current => [...current, assistantMessage])
     } catch (error) {
       toast.error('Failed to get response')
-      setActiveChatMessages(newMessages.slice(0, -1))
+      setChatMessages(current => current.slice(0, -1))
     } finally {
       setIsChatLoading(false)
     }
@@ -229,7 +223,7 @@ export function PatientExperience({
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">
+        <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:inline-grid">
           <TabsTrigger value="search" className="gap-2">
             <MagnifyingGlass size={16} />
             <span className="hidden sm:inline">Cost Estimator</span>
@@ -242,16 +236,6 @@ export function PatientExperience({
             {comparisonItems.length > 0 && (
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-medium">
                 {comparisonItems.length}
-              </span>
-            )}
-          </TabsTrigger>
-          <TabsTrigger value="wellness" className="gap-2">
-            <Heart size={16} />
-            <span className="hidden sm:inline">Financial Wellness</span>
-            <span className="sm:hidden">Wellness</span>
-            {chatMessages.length > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-medium">
-                {chatMessages.filter(m => m.role === 'assistant').length}
               </span>
             )}
           </TabsTrigger>
@@ -278,59 +262,28 @@ export function PatientExperience({
             isLoadingComparison={isLoadingComparison}
           />
         </TabsContent>
-
-        <TabsContent value="wellness" className="mt-6">
-          <div className="rounded-lg border bg-card">
-            {chatMessages.length === 0 ? (
-              <div className="p-12 text-center">
-                <Heart size={48} className="mx-auto mb-4 text-muted-foreground" />
-                <p className="text-muted-foreground">
-                  Click "Explain" on any procedure to get AI-powered insights and financial guidance
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y">
-                {chatMessages.map((message) => (
-                  <div key={message.id} className="p-6">
-                    {message.role === 'user' ? (
-                      <div className="text-sm font-medium text-muted-foreground mb-2">
-                        Your Question:
-                      </div>
-                    ) : (
-                      <div className="text-sm font-medium text-accent mb-2">
-                        AI Financial Guidance:
-                      </div>
-                    )}
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                    {message.citations && message.citations.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-3">
-                        {message.citations.map((citation, idx) => (
-                          <span
-                            key={idx}
-                            className="text-xs px-2 py-1 rounded-md bg-secondary text-secondary-foreground"
-                          >
-                            {citation}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </TabsContent>
       </Tabs>
+
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          size="lg"
+          onClick={() => setChatFlyoutOpen(true)}
+          className="h-14 rounded-full shadow-lg hover:shadow-xl transition-shadow gap-2"
+        >
+          <ChatCircle size={20} weight="fill" />
+          AI Healthcare Assistant
+          {chatMessages.length > 0 && (
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-foreground text-primary text-xs font-bold">
+              {chatMessages.filter(m => m.role === 'assistant').length}
+            </span>
+          )}
+        </Button>
+      </div>
 
       <ChatFlyout
         open={chatFlyoutOpen}
-        onOpenChange={(open) => {
-          setChatFlyoutOpen(open)
-          if (!open) {
-            setActiveChatMessages([])
-          }
-        }}
-        messages={activeChatMessages}
+        onOpenChange={setChatFlyoutOpen}
+        messages={chatMessages}
         onSendMessage={handleSendMessage}
         isLoading={isChatLoading}
       />
