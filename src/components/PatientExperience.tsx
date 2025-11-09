@@ -45,7 +45,6 @@ export function PatientExperience({
   const [isLoadingComparison, setIsLoadingComparison] = useState(false)
   const [chatFlyoutOpen, setChatFlyoutOpen] = useState(false)
   const [isChatLoading, setIsChatLoading] = useState(false)
-  const [dataLoadedForSearch, setDataLoadedForSearch] = useKV<boolean>('data-loaded-for-search', false)
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query)
@@ -53,11 +52,6 @@ export function PatientExperience({
     if (!query.trim()) {
       setSearchResults([])
       return
-    }
-
-    if (!dataLoadedForSearch) {
-      onLoadAllRegions()
-      setDataLoadedForSearch(true)
     }
 
     setIsSearching(true)
@@ -79,16 +73,11 @@ export function PatientExperience({
         toast.info('No results found for your search')
       }
     }, 300)
-  }, [pricingRecords, dataLoadedForSearch, onLoadAllRegions, setDataLoadedForSearch])
+  }, [pricingRecords])
 
   const handleLocationChange = useCallback((location: PatientLocation | null) => {
     setPatientLocation(location)
-    
-    if (location && !dataLoadedForSearch) {
-      onLoadAllRegions()
-      setDataLoadedForSearch(true)
-    }
-  }, [setPatientLocation, dataLoadedForSearch, onLoadAllRegions, setDataLoadedForSearch])
+  }, [setPatientLocation])
 
   useEffect(() => {
     if (searchQuery) {

@@ -45,11 +45,11 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 ## Patient Experience Features
 
 ### Transparent Cost Estimator
-- **Functionality**: Search for specific procedures, providers, or facilities with transparent pricing from all data sources, with location-based filtering and automatic data loading
+- **Functionality**: Search for specific procedures, providers, or facilities with transparent pricing from all data sources, with location-based filtering and pre-loaded sample data
 - **Purpose**: Enable informed decision-making by surfacing actual pricing variations across providers and showing which services are closest to the patient
 - **Trigger**: Patient enters procedure name, CPT code, or provider name in search; adds location via city/state or ZIP code
-- **Progression**: Add location (optional, automatically loads all regional data) → Enter search term (automatically loads all regional data if not already loaded) → View results with pricing and distance → Filter by source/location → Sort by cost or proximity → Add to comparison → Get AI explanation
-- **Success criteria**: Surface results from all imported data sources; show cost variations and proximity clearly; easy filtering and sorting by price and distance; seamless automatic data loading without manual intervention
+- **Progression**: Enter search term → View results with pricing and distance → Filter by source/location → Sort by cost or proximity → Add to comparison → Get AI explanation
+- **Success criteria**: Surface results from all imported data sources; show cost variations and proximity clearly; easy filtering and sorting by price and distance; all regional sample data pre-loaded on app startup for instant searching
 
 ### Financial Wellness Tools
 - **Functionality**: AI-powered explanations of healthcare costs, procedure breakdowns, and financial guidance; personal health insurance plan tracking with automatic verification
@@ -69,17 +69,16 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 
 ## Edge Case Handling
 
-- **No Data Available**: Empty state guides patients to switch to Healthcare Worker mode; workers see clear import instructions; sample data loads automatically when patient first searches or adds location
+- **Auto-Seeded Sample Data**: All regional sample data (Springfield MO, Kansas City, Columbia, Fayetteville, Tulsa) automatically loads on app initialization; no manual data loading required; instant search results from first use
 - **Role Switching with Active Data**: Preserve all state (comparisons, chat history, searches) when switching between patient and worker experiences
 - **Malformed CSV Files**: AI attempts to detect structure and suggests column mappings; provides specific validation errors with line numbers (worker portal only)
 - **Missing Pricing Data**: Clearly indicate when pricing is unavailable for specific procedures; suggest alternatives or related codes with available data
 - **Ambiguous Medical Terms**: AI offers disambiguation options (e.g., "MRI" → "MRI brain vs. MRI knee vs. MRI spine")
 - **Conflicting Pricing**: When multiple sources show different prices for same service, display all with sources and explain potential reasons
 - **Large File Imports**: Show progress indicator; process in background; allow continued browsing during import (worker portal only)
-- **Patient Location Entry**: Patients can add location via free-text input supporting formats like "Seattle, WA", "New York", or "98101"; invalid formats prompt helpful examples; adding location automatically loads all regional sample data
+- **Patient Location Entry**: Patients can add location via free-text input supporting formats like "Seattle, WA", "New York", or "98101"; invalid formats prompt helpful examples
 - **Distance Calculation Without Location**: When patient hasn't set location, distance indicators are hidden; all sorting and filtering still works based on price and other factors
 - **Incomplete Provider Locations**: When provider location is missing or unparseable, show location as-is without distance calculation; don't exclude from results
-- **Automatic Data Loading**: When patient performs their first search or adds a location, all regional sample data automatically loads in the background; subsequent searches use the loaded data without re-loading
 - **Insurance Eligibility Verification**: 
   - **Success Path**: Policy number and carrier matched → Full benefits auto-populated → User reviews and confirms
   - **Partial Match**: Carrier recognized but policy not found → Generate realistic plan based on carrier patterns → User reviews and edits
