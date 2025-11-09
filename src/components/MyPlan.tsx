@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass } from '@phosphor-icons/react'
+import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass, Warning } from '@phosphor-icons/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -261,8 +261,34 @@ export function MyPlan() {
     healthPlan.outOfPocketMax.individual
   )
 
+  const coverageEndDate = new Date(healthPlan.coverageEndDate)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  coverageEndDate.setHours(0, 0, 0, 0)
+  const isCoverageExpired = coverageEndDate < today
+
   return (
     <div className="flex flex-col gap-6">
+      {isCoverageExpired && (
+        <Alert variant="destructive">
+          <Warning size={20} />
+          <AlertDescription className="flex items-center justify-between gap-4">
+            <div>
+              <strong>Your insurance coverage has expired.</strong> Your coverage ended on {formatDate(healthPlan.coverageEndDate)}. Please update your insurance information to ensure accurate pricing.
+            </div>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={handleEditOpen}
+              className="gap-2 shrink-0 bg-background hover:bg-accent"
+            >
+              <Pencil size={16} />
+              Update Now
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-xl font-semibold mb-1">{healthPlan.planName}</h3>
