@@ -1,5 +1,5 @@
 import { useKV } from '@github/spark/hooks'
-import { Database, Users, User, Sparkle, Trash } from '@phosphor-icons/react'
+import { Database, Users, User, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import {
@@ -23,7 +23,6 @@ import {
   generate918MockData,
   get918MockDataSource
 } from '@/lib/mock-data'
-import { clearAllKVData } from '@/lib/clear-kv-data'
 import { toast } from 'sonner'
 
 function App() {
@@ -88,19 +87,6 @@ function App() {
     toast.success(`Loaded ${mockRecords.length} pricing records from ${regionName}`)
   }
 
-  const handleClearAllData = async () => {
-    if (!confirm('Are you sure you want to clear all stored data? This will remove all pricing records, data sources, and your saved preferences.')) {
-      return
-    }
-    
-    const count = await clearAllKVData()
-    setDataSources([])
-    setPricingRecords([])
-    setChatMessages([])
-    setComparisonItems([])
-    toast.success(`Cleared ${count} stored items. Refresh the page to start fresh.`)
-  }
-
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
@@ -116,15 +102,6 @@ function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={handleClearAllData}
-              size="sm"
-              className="text-destructive hover:bg-destructive/10"
-            >
-              <Trash size={18} className="mr-2" />
-              Clear Data
-            </Button>
             <Button
               variant={userRole === 'patient' ? 'default' : 'outline'}
               onClick={() => setUserRole('patient')}

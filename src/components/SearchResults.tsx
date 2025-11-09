@@ -56,6 +56,12 @@ export function SearchResults({
     onSearch(searchQuery)
   }
 
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value)
+    setDisplayLimit(50)
+    onSearch(value)
+  }
+
   const getSourceColor = (type: string): string => {
     switch (type) {
       case 'employer': return 'bg-blue-500/10 text-blue-700 border-blue-200'
@@ -195,7 +201,7 @@ export function SearchResults({
           />
           <Input
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => handleSearchChange(e.target.value)}
             placeholder="Search procedures or providers..."
             className="pl-10"
           />

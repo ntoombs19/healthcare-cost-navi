@@ -32,7 +32,7 @@ export function LocationInput({
       onLocationChange(parsed)
       setInputValue('')
       setShowInput(false)
-      toast.success('Location added')
+      toast.success('Location updated - search results refreshed')
     } else {
       toast.error('Invalid location. Try: "Seattle, WA" or "98101"')
     }
