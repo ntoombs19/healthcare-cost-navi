@@ -250,7 +250,7 @@ export function PatientExperience({
 
         <TabsContent value="search" className="mt-6">
           <SearchResults
-            records={searchResults.length > 0 ? searchResults : pricingRecords.slice(0, 20)}
+            records={searchResults.length > 0 ? searchResults : pricingRecords}
             isLoading={isSearching}
             onSearch={handleSearch}
             onExplain={handleExplain}

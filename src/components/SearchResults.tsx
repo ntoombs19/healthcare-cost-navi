@@ -43,9 +43,11 @@ export function SearchResults({
   const [sourceFilter, setSourceFilter] = useState<string>('all')
   const [sortBy, setSortBy] = useState<'price-asc' | 'price-desc' | 'name' | 'distance'>('price-asc')
   const [locationFilter, setLocationFilter] = useState<string>('all')
+  const [displayLimit, setDisplayLimit] = useState(50)
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
+    setDisplayLimit(50)
     onSearch(searchQuery)
   }
 
@@ -164,6 +166,12 @@ export function SearchResults({
         </div>
       </div>
 
+      {!isLoading && filteredRecords.length > 0 && (
+        <div className="text-sm text-muted-foreground">
+          Showing {Math.min(displayLimit, filteredRecords.length)} of {filteredRecords.length} results
+        </div>
+      )}
+
       {isLoading ? (
         <div className="flex flex-col gap-4">
           {[1, 2, 3].map((i) => (
@@ -186,7 +194,7 @@ export function SearchResults({
         </Card>
       ) : (
         <div className="flex flex-col gap-4">
-          {filteredRecords.map((record) => {
+          {filteredRecords.slice(0, displayLimit).map((record) => {
             const price = record.negotiatedRate || record.cashPrice
             const sourceType = getSourceLabel(record.sourceId)
             const isInComparison = comparisonItems.some(item => item.id === record.id)
@@ -294,6 +302,16 @@ export function SearchResults({
               </Card>
             )
           })}
+          {filteredRecords.length > displayLimit && (
+            <div className="flex justify-center mt-4">
+              <Button
+                variant="outline"
+                onClick={() => setDisplayLimit(prev => prev + 50)}
+              >
+                Load More ({filteredRecords.length - displayLimit} remaining)
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>
