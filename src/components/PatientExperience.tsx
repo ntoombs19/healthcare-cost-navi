@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { SearchResults } from '@/components/SearchResults'
 import { ComparisonView } from '@/components/ComparisonView'
 import { LocationInput } from '@/components/LocationInput'
+import { ChatFlyout } from '@/components/ChatFlyout'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation } from '@/lib/types'
 import { explainCostBreakdown, compareProviders } from '@/lib/ai-utils'
 import { calculateDistance } from '@/lib/location-utils'
@@ -35,6 +36,9 @@ export function PatientExperience({
   const [activeTab, setActiveTab] = useState('search')
   const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null)
   const [isLoadingComparison, setIsLoadingComparison] = useState(false)
+  const [chatFlyoutOpen, setChatFlyoutOpen] = useState(false)
+  const [currentUserMessage, setCurrentUserMessage] = useState<ChatMessage | undefined>()
+  const [currentAssistantMessage, setCurrentAssistantMessage] = useState<ChatMessage | undefined>()
 
   const handleSearch = useCallback((query: string) => {
     if (!query.trim()) {
@@ -65,16 +69,21 @@ export function PatientExperience({
 
   const handleExplain = async (record: PricingRecord) => {
     setLoadingExplainId(record.id)
+    
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: `Explain: ${record.procedureName} at ${record.providerName}`,
+      timestamp: new Date().toISOString(),
+    }
+
+    setCurrentUserMessage(userMessage)
+    setCurrentAssistantMessage(undefined)
+    setChatFlyoutOpen(true)
+
     try {
       const explanation = await explainCostBreakdown(record)
       
-      const userMessage: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'user',
-        content: `Explain: ${record.procedureName} at ${record.providerName}`,
-        timestamp: new Date().toISOString(),
-      }
-
       const assistantMessage: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'assistant',
@@ -83,10 +92,11 @@ export function PatientExperience({
         citations: [`${record.providerName} - ${record.procedureName}`],
       }
 
+      setCurrentAssistantMessage(assistantMessage)
       setChatMessages(current => [...current, userMessage, assistantMessage])
-      toast.success('Explanation generated - check Financial Wellness Tools')
     } catch (error) {
       toast.error('Failed to generate explanation')
+      setChatFlyoutOpen(false)
     } finally {
       setLoadingExplainId(null)
     }
@@ -270,6 +280,14 @@ export function PatientExperience({
           </div>
         </TabsContent>
       </Tabs>
+
+      <ChatFlyout
+        open={chatFlyoutOpen}
+        onOpenChange={setChatFlyoutOpen}
+        userMessage={currentUserMessage}
+        assistantMessage={currentAssistantMessage}
+        isLoading={loadingExplainId !== null}
+      />
     </div>
   )
 }
