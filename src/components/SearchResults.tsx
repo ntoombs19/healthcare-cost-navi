@@ -365,7 +365,7 @@ export function SearchResults({
                             </span>
                           </>
                         )}
-                        {record.distance !== undefined && patientLocation && (
+                        {record.distance !== undefined && patientLocation && !(record.location?.toLowerCase().includes('telehealth') || record.location?.toLowerCase().includes('virtual') || record.location?.toLowerCase().includes('online')) && (
                           <>
                             <span>•</span>
                             <span className="flex items-center gap-1 text-accent font-medium">

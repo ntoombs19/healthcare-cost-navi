@@ -136,7 +136,7 @@ export function ComparisonView({
                   {item.location && (
                     <p className="text-sm text-muted-foreground">{item.location}</p>
                   )}
-                  {item.distance !== undefined && (
+                  {item.distance !== undefined && !(item.location?.toLowerCase().includes('telehealth') || item.location?.toLowerCase().includes('virtual') || item.location?.toLowerCase().includes('online')) && (
                     <div className="flex items-center gap-1 mt-1 text-sm text-accent font-medium">
                       <NavigationArrow size={14} weight="fill" />
                       {formatDistance(item.distance)}
