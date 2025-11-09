@@ -1,16 +1,13 @@
-import { useState, useCallback, useEffect } from 'react'
-import { Database, CloudArrowUp, ChartBar, Sparkle } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { Database, CloudArrowUp, ChartBar } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { toast } from 'sonner'
 import { FileUpload } from '@/components/FileUpload'
-import { AIChat } from '@/components/AIChat'
 import { DataSourcesList } from '@/components/DataSourcesList'
-import type { DataSource, PricingRecord, ChatMessage, DataSourceType } from '@/lib/types'
+import type { DataSource, PricingRecord, DataSourceType } from '@/lib/types'
 import { parseCSVFile, validatePricingData } from '@/lib/data-parser'
-import { queryAIAssistant } from '@/lib/ai-utils'
 
 interface HealthcareWorkerPortalProps {
   dataSources: DataSource[]
@@ -25,8 +22,6 @@ export function HealthcareWorkerPortal({
   pricingRecords,
   setPricingRecords,
 }: HealthcareWorkerPortalProps) {
-  const [workerChatMessages, setWorkerChatMessages] = useState<ChatMessage[]>([])
-  const [isChatLoading, setIsChatLoading] = useState(false)
   const [showImportDialog, setShowImportDialog] = useState(false)
   const [activeTab, setActiveTab] = useState('sources')
 
@@ -84,41 +79,6 @@ export function HealthcareWorkerPortal({
     toast.success('Data source name updated')
   }
 
-  const handleSendMessage = async (message: string) => {
-    const userMessage: ChatMessage = {
-      id: crypto.randomUUID(),
-      role: 'user',
-      content: message,
-      timestamp: new Date().toISOString(),
-    }
-
-    setWorkerChatMessages(current => [...current, userMessage])
-    setIsChatLoading(true)
-
-    try {
-      const { response, citations } = await queryAIAssistant(
-        message,
-        pricingRecords,
-        workerChatMessages
-      )
-
-      const assistantMessage: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'assistant',
-        content: response,
-        timestamp: new Date().toISOString(),
-        citations,
-      }
-
-      setWorkerChatMessages(current => [...current, assistantMessage])
-    } catch (error) {
-      toast.error('Failed to get AI response')
-      console.error(error)
-    } finally {
-      setIsChatLoading(false)
-    }
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -133,34 +93,6 @@ export function HealthcareWorkerPortal({
             <CloudArrowUp size={20} className="mr-2" />
             Import Data
           </Button>
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline">
-                <Sparkle size={20} className="mr-2" weight="fill" />
-                AI Navigator
-                {workerChatMessages.length > 0 && (
-                  <span className="ml-2 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-medium">
-                    {workerChatMessages.filter(m => m.role === 'assistant').length}
-                  </span>
-                )}
-              </Button>
-            </SheetTrigger>
-            <SheetContent className="w-full sm:max-w-lg flex flex-col p-0">
-              <SheetHeader className="px-6 pt-6 pb-4 shrink-0">
-                <SheetTitle className="flex items-center gap-2">
-                  <Sparkle size={20} weight="fill" className="text-accent" />
-                  AI Financial Navigator
-                </SheetTitle>
-              </SheetHeader>
-              <div className="flex-1 min-h-0 px-6 pb-6">
-                <AIChat
-                  messages={workerChatMessages}
-                  onSendMessage={handleSendMessage}
-                  isLoading={isChatLoading}
-                />
-              </div>
-            </SheetContent>
-          </Sheet>
         </div>
       </div>
 
