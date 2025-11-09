@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X } from '@phosphor-icons/react'
+import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan } from '@phosphor-icons/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { InsuranceCardUpload } from '@/components/InsuranceCardUpload'
 import { toast } from 'sonner'
 import type { HealthPlan } from '@/lib/types'
 
@@ -14,6 +15,7 @@ export function MyPlan() {
   const [healthPlan, setHealthPlan] = useKV<HealthPlan | null>('health-plan', null)
   const [isEditing, setIsEditing] = useState(false)
   const [editForm, setEditForm] = useState<Partial<HealthPlan>>({})
+  const [isUploadOpen, setIsUploadOpen] = useState(false)
 
   const handleEditOpen = () => {
     setEditForm(healthPlan || {
@@ -49,6 +51,11 @@ export function MyPlan() {
     toast.success('Health plan saved successfully')
   }
 
+  const handleCardUpload = (extractedData: Partial<HealthPlan>) => {
+    setEditForm(extractedData)
+    setIsEditing(true)
+  }
+
   const calculateProgress = (met: number, total: number) => {
     if (total === 0) return 0
     return Math.min((met / total) * 100, 100)
@@ -81,12 +88,24 @@ export function MyPlan() {
             <p className="text-muted-foreground mb-6 max-w-md">
               Add your health insurance plan details to track your deductible, see your copays, and better understand your healthcare costs.
             </p>
-            <Button onClick={handleEditOpen} size="lg" className="gap-2">
-              <Plus size={20} />
-              Add Health Plan
-            </Button>
+            <div className="flex gap-3">
+              <Button onClick={() => setIsUploadOpen(true)} size="lg" className="gap-2">
+                <Scan size={20} />
+                Scan Insurance Card
+              </Button>
+              <Button onClick={handleEditOpen} size="lg" variant="outline" className="gap-2">
+                <Plus size={20} />
+                Enter Manually
+              </Button>
+            </div>
           </CardContent>
         </Card>
+
+        <InsuranceCardUpload
+          open={isUploadOpen}
+          onOpenChange={setIsUploadOpen}
+          onExtractedData={handleCardUpload}
+        />
 
         <Dialog open={isEditing} onOpenChange={setIsEditing}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -129,10 +148,16 @@ export function MyPlan() {
           <h3 className="text-xl font-semibold mb-1">{healthPlan.planName}</h3>
           <p className="text-sm text-muted-foreground">{healthPlan.insuranceCarrier}</p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleEditOpen} className="gap-2">
-          <Pencil size={16} />
-          Edit Plan
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setIsUploadOpen(true)} className="gap-2">
+            <Scan size={16} />
+            Update Card
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleEditOpen} className="gap-2">
+            <Pencil size={16} />
+            Edit Plan
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -288,6 +313,12 @@ export function MyPlan() {
           </div>
         </CardContent>
       </Card>
+
+      <InsuranceCardUpload
+        open={isUploadOpen}
+        onOpenChange={setIsUploadOpen}
+        onExtractedData={handleCardUpload}
+      />
 
       <Dialog open={isEditing} onOpenChange={setIsEditing}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
