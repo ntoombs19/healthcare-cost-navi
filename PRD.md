@@ -7,54 +7,74 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 2. **Clarifying** - Transform overwhelming CSV files and complex medical pricing into digestible insights that empower decision-making
 3. **Supportive** - Guide users through intimidating healthcare cost navigation with AI assistance that feels like a knowledgeable ally
 
-**Complexity Level**: Complex Application (advanced functionality, accounts)
-  - Handles multiple data sources (employer pricing, carrier directories, health system pricing), AI-powered analysis, data import/parsing, user-specific cost comparisons, and personalized recommendations
+**Complexity Level**: Complex Application (advanced functionality, role-based experiences)
+  - Dual experience model serving healthcare workers and patients with distinct feature sets, multiple data sources (employer pricing, carrier directories, health system pricing), AI-powered analysis, data import/parsing, cost comparisons, and personalized financial guidance
 
 ## Essential Features
 
-### Data Import & Management
+### Dual Experience Architecture
+- **Functionality**: Role-based interface switching between Healthcare Worker Portal and Patient Experience
+- **Purpose**: Serve distinct user needs - data management/analytics for workers, cost transparency/wellness for patients
+- **Trigger**: User selects role toggle in header (Patient or Healthcare Worker)
+- **Progression**: Select role → Interface adapts → Features filtered to role-appropriate tools → Data persists across role switches
+- **Success criteria**: Seamless role switching; clear visual distinction between experiences; appropriate feature access per role
+
+## Healthcare Worker Portal Features
+
+### Automated Data Integration
 - **Functionality**: Upload and parse machine-readable pricing files (CSV, JSON) from employers, carriers, and health systems
-- **Purpose**: Centralize fragmented healthcare pricing data into a unified, searchable database
-- **Trigger**: User clicks "Import Data" and selects file source type
+- **Purpose**: Centralize fragmented healthcare pricing data into a unified, searchable database for organizational analysis
+- **Trigger**: Healthcare worker clicks "Import Data" and selects file source type
 - **Progression**: Select source type → Upload file → AI validates/parses structure → Preview data summary → Confirm import → Data indexed and searchable
 - **Success criteria**: Successfully parse 95%+ of standard transparency file formats; provide clear error messages for malformed data
 
-### AI Cost Assistant
-- **Functionality**: Natural language interface to query pricing data, explain costs, and compare options
-- **Purpose**: Make complex medical pricing accessible without requiring healthcare finance expertise
-- **Trigger**: User types question in chat interface or selects pre-built query templates
-- **Progression**: Enter question → AI analyzes relevant data → Structured response with pricing breakdown → Suggest related queries → Save findings
-- **Success criteria**: Return accurate, contextualized answers within 3 seconds; cite data sources; handle ambiguous medical terminology
+### AI Financial Navigator (Worker)
+- **Functionality**: Natural language interface for healthcare workers to analyze trends, generate reports, and query organizational pricing data
+- **Purpose**: Enable data-driven decision making and financial planning for healthcare organizations
+- **Trigger**: Healthcare worker opens AI Navigator panel and asks questions about data patterns, costs, or trends
+- **Progression**: Ask question → AI analyzes all data sources → Generate insights with citations → Suggest follow-up analyses → Export findings
+- **Success criteria**: Return accurate, contextualized answers with data source attribution; handle complex multi-source queries
 
-### Provider & Procedure Search
-- **Functionality**: Search for specific procedures, providers, or facilities with cost comparisons
+### Reporting & Insights Dashboard
+- **Functionality**: Aggregate statistics, cost trends, and data source health monitoring
+- **Purpose**: Provide at-a-glance organizational financial intelligence and data quality oversight
+- **Trigger**: Navigate to Reporting & Insights tab
+- **Progression**: View dashboard → Analyze metrics (avg costs, procedure counts, source status) → Identify data gaps → Generate reports
+- **Success criteria**: Real-time calculation of key metrics; clear visualization of data quality; alerts for stale data sources
+
+## Patient Experience Features
+
+### Transparent Cost Estimator
+- **Functionality**: Search for specific procedures, providers, or facilities with transparent pricing from all data sources
 - **Purpose**: Enable informed decision-making by surfacing actual pricing variations across providers
-- **Trigger**: User enters procedure name, CPT code, or provider name
-- **Progression**: Enter search term → AI disambiguates/suggests matches → Display results with cost ranges → Filter by location/network → View detailed breakdown
-- **Success criteria**: Surface results from all imported data sources; show cost variations clearly; explain what's included in pricing
+- **Trigger**: Patient enters procedure name, CPT code, or provider name in search
+- **Progression**: Enter search term → View results with pricing → Filter by source/location → Sort by cost → Add to comparison → Get AI explanation
+- **Success criteria**: Surface results from all imported data sources; show cost variations clearly; easy filtering and sorting
 
-### Cost Comparison Tool
-- **Functionality**: Side-by-side comparison of pricing for same procedure across providers/plans
-- **Purpose**: Quantify potential savings and identify best value options
-- **Trigger**: User selects multiple providers or adds items to comparison
-- **Progression**: Select items to compare → View comparison matrix → AI highlights key differences → Show total cost estimates → Export or save comparison
-- **Success criteria**: Account for insurance coverage, deductibles, and out-of-pocket maximums; clearly show all-in patient responsibility
+### Financial Wellness Tools
+- **Functionality**: AI-powered explanations of healthcare costs, procedure breakdowns, and financial guidance
+- **Purpose**: Demystify complex medical pricing and empower patients to understand their healthcare expenses
+- **Trigger**: Patient clicks "Explain" on any procedure or views Financial Wellness tab
+- **Progression**: Request explanation → AI generates clear cost breakdown → Receive guidance on pricing factors → Save to wellness history → Access past explanations
+- **Success criteria**: Plain-language explanations; actionable financial insights; persistent wellness history
 
-### Data Source Management
-- **Functionality**: Track imported data sources, update status, and manage data freshness
-- **Purpose**: Maintain data accuracy and help users understand which employers/carriers are represented
-- **Trigger**: Navigate to data sources dashboard
-- **Progression**: View all sources → See import date/status → Update or re-import → Delete outdated sources → View coverage gaps
-- **Success criteria**: Clear visibility into data recency; alert users when data is >90 days old
+### Communication and Follow-up (Compare Options)
+- **Functionality**: Side-by-side comparison of pricing for same procedure across providers/plans with AI analysis
+- **Purpose**: Quantify potential savings and identify best value options for specific procedures
+- **Trigger**: Patient adds items to comparison from search results
+- **Progression**: Add procedures to compare → View comparison grid → Request AI analysis → Review savings potential → Identify lowest cost option
+- **Success criteria**: Clear visualization of price differences; highlight potential savings; AI explains key differences between options
 
 ## Edge Case Handling
 
-- **Malformed CSV Files**: AI attempts to detect structure and suggests column mappings; provides specific validation errors with line numbers
+- **No Data Available**: Empty state guides patients to switch to Healthcare Worker mode; workers see clear import instructions
+- **Role Switching with Active Data**: Preserve all state (comparisons, chat history, searches) when switching between patient and worker experiences
+- **Malformed CSV Files**: AI attempts to detect structure and suggests column mappings; provides specific validation errors with line numbers (worker portal only)
 - **Missing Pricing Data**: Clearly indicate when pricing is unavailable for specific procedures; suggest alternatives or related codes with available data
 - **Ambiguous Medical Terms**: AI offers disambiguation options (e.g., "MRI" → "MRI brain vs. MRI knee vs. MRI spine")
 - **Conflicting Pricing**: When multiple sources show different prices for same service, display all with sources and explain potential reasons
-- **Empty State**: Guide first-time users with sample data option and clear instructions on where to obtain transparency files
-- **Large File Imports**: Show progress indicator; process in background; allow continued browsing during import
+- **Large File Imports**: Show progress indicator; process in background; allow continued browsing during import (worker portal only)
+- **Patient Access to Worker Features**: Clear messaging that data import requires healthcare worker role; easy toggle to switch roles
 
 ## Design Direction
 
@@ -106,41 +126,49 @@ Animations should reassure and guide—subtle transitions that communicate syste
 ## Component Selection
 
 - **Components**:
-  - **Dialog**: Data import wizard, cost breakdown details, AI explanation overlays
+  - **Button (Role Toggle)**: Patient/Healthcare Worker switcher in header with distinct visual states
+  - **Dialog**: Data import wizard (worker portal), cost breakdown details
+  - **Sheet**: AI Financial Navigator (worker), collapsible side panels
   - **Card**: Provider results, pricing summaries, data source tiles with subtle shadow and hover lift
   - **Table**: Detailed pricing comparisons with sortable columns, sticky headers for long datasets
-  - **Input**: Search bars with AI autocomplete, file upload zones with drag-and-drop
-  - **Tabs**: Switch between "Search," "Compare," "Data Sources," "AI Assistant"
-  - **Badge**: Data source labels (Employer/Carrier/Health System), status indicators (Fresh/Stale)
-  - **Button**: Primary (Start Import, Ask AI), Secondary (Cancel, Clear), Ghost (Actions in tables)
+  - **Input**: Search bars with AI autocomplete, file upload zones with drag-and-drop (worker portal)
+  - **Tabs**: Worker portal (Data Integration, Reporting & Insights); Patient experience (Cost Estimator, Compare Options, Financial Wellness)
+  - **Badge**: Data source labels (Employer/Carrier/Health System), status indicators (Fresh/Stale), comparison counts
   - **Skeleton**: Loading states during AI processing and data parsing
-  - **Alert**: Data validation warnings, missing information notices
-  - **Separator**: Visual division between cost components in breakdowns
+  - **Alert**: Data validation warnings, missing information notices, potential savings highlights
+  - **Separator**: Visual division between cost components and experience sections
   - **Tooltip**: Explain medical terminology, show full data source details on hover
-  - **Progress**: File upload and parsing status
-  - **Sheet**: Slide-in AI assistant panel from right side
+  - **Progress**: File upload and parsing status (worker portal)
 
 - **Customizations**:
-  - Custom file upload component with visual file type detection and validation preview
-  - AI chat interface with streaming response support and citation links
-  - Cost breakdown visualization showing insurance vs. patient responsibility with stacked bars
-  - Provider map integration for geographic cost comparison (future enhancement)
+  - Custom role switcher in header with Patient/Healthcare Worker toggle
+  - Dual-experience layout with distinct information architecture per role
+  - Custom file upload component with visual file type detection and validation preview (worker portal)
+  - AI chat interface with streaming response support and citation links (both experiences, different contexts)
+  - Financial wellness history view showing past AI explanations (patient experience)
+  - Cost breakdown visualization showing price variations with highlighting (patient experience)
+  - Reporting dashboard with aggregate metrics and data quality monitoring (worker portal)
 
 - **States**:
+  - Role Toggle: Active role (solid primary), Inactive role (outline)
   - Buttons: Default (solid), Hover (subtle lift + shadow), Active (slight press), Disabled (reduced opacity + no interaction)
   - Inputs: Default (border), Focus (blue ring + border color shift), Error (red border + icon), Success (green border + checkmark)
   - Cards: Default (subtle shadow), Hover (elevated shadow + border highlight), Selected (blue border + background tint)
   - Data import: Idle → Validating (spinner) → Processing (progress) → Success (checkmark animation) → Error (red alert)
+  - Experience Views: Patient (search-focused, wellness-oriented) vs. Worker (data-focused, analytics-oriented)
 
 - **Icon Selection**:
-  - Upload / CloudArrowUp: Data import
-  - MagnifyingGlass: Search procedures and providers
-  - ChartBar: Cost comparisons
-  - Sparkle / Stars: AI assistant features
-  - Database: Data sources management
+  - User: Patient role indicator
+  - Users: Healthcare Worker role indicator
+  - Upload / CloudArrowUp: Data import (worker portal)
+  - MagnifyingGlass: Search procedures and providers (patient)
+  - ArrowsLeftRight: Comparison mode (patient)
+  - Heart: Financial wellness tools (patient)
+  - Sparkle: AI assistant features (both experiences)
+  - Database: Data sources management (worker portal)
+  - ChartBar: Reporting and insights (worker portal)
   - Warning / Info: Alerts and tooltips
   - Check / X: Validation states
-  - ArrowsLeftRight: Comparison mode
 
 - **Spacing**:
   - Page padding: `p-6` (24px) on mobile, `p-8` (32px) on desktop
@@ -148,10 +176,13 @@ Animations should reassure and guide—subtle transitions that communicate syste
   - Section gaps: `gap-8` (32px) between major sections
   - Element gaps: `gap-4` (16px) within cards, `gap-2` (8px) for tight groups
   - Button padding: `px-4 py-2` (16px / 8px) for medium, `px-6 py-3` for large
+  - Experience headers: `mb-6` (24px) separation from content
 
 - **Mobile**:
+  - Role switcher remains accessible in header on all screen sizes
   - Stack comparison tables vertically as individual cards on mobile
-  - Floating action button for AI assistant (opens as full-screen sheet on mobile vs. side panel on desktop)
+  - Tab labels truncate on mobile (e.g., "Cost Estimator" → "Search")
   - Simplified search with filter drawer instead of sidebar
   - Touch-friendly 44px minimum tap targets for all interactive elements
   - Horizontal scroll for wide pricing tables with sticky first column
+  - Full-screen sheets for AI assistants on mobile devices

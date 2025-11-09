@@ -1,3 +1,5 @@
+export type UserRole = 'patient' | 'healthcare-worker'
+
 export type DataSourceType = 'employer' | 'carrier' | 'health-system'
 
 export type DataSourceStatus = 'active' | 'processing' | 'error' | 'stale'
