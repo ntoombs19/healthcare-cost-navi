@@ -68,18 +68,20 @@ export function ChatFlyout({
                   {message.role === 'user' ? 'You' : 'AI Assistant'}
                 </div>
                 <div
-                  className={`rounded-lg p-4 max-w-[85%] ${
+                  className={`rounded-lg p-4 max-w-[85%] break-words overflow-hidden ${
                     message.role === 'user'
                       ? 'bg-primary text-primary-foreground'
                       : 'bg-card border'
                   }`}
                 >
                   {message.role === 'user' ? (
-                    <p className="text-sm whitespace-pre-wrap leading-relaxed">
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed break-words">
                       {message.content}
                     </p>
                   ) : (
-                    <MarkdownContent content={message.content} className="text-sm" />
+                    <div className="overflow-auto max-h-[60vh]">
+                      <MarkdownContent content={message.content} className="text-sm" />
+                    </div>
                   )}
                   {message.citations && message.citations.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t border-border/50">
