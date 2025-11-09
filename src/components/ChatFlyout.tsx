@@ -23,10 +23,11 @@ export function ChatFlyout({
 }: ChatFlyoutProps) {
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
+    }
   }, [messages, isLoading])
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -146,7 +147,6 @@ export function ChatFlyout({
               </div>
             )}
 
-            <div ref={messagesEndRef} />
           </div>
         </div>
 

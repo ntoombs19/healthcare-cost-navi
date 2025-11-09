@@ -1,17 +1,23 @@
-import { Database, Trash, Warning, Check, Clock } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { Database, Trash, Warning, Check, Clock, PencilSimple } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Input } from '@/components/ui/input'
 import type { DataSource } from '@/lib/types'
 import { formatDate } from '@/lib/data-parser'
 
 interface DataSourcesListProps {
   sources: DataSource[]
   onDelete: (id: string) => void
+  onUpdateName?: (id: string, newName: string) => void
 }
 
-export function DataSourcesList({ sources, onDelete }: DataSourcesListProps) {
+export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSourcesListProps) {
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editValue, setEditValue] = useState('')
+
   const getStatusIcon = (status: DataSource['status']) => {
     switch (status) {
       case 'active':
@@ -58,6 +64,32 @@ export function DataSourcesList({ sources, onDelete }: DataSourcesListProps) {
   const totalRecords = sources.reduce((sum, source) => sum + source.recordCount, 0)
   const activeSources = sources.filter((s) => s.status === 'active').length
   const staleSources = sources.filter((s) => s.status === 'stale').length
+
+  const handleStartEdit = (source: DataSource) => {
+    setEditingId(source.id)
+    setEditValue(source.name)
+  }
+
+  const handleSaveEdit = (id: string) => {
+    if (editValue.trim() && onUpdateName) {
+      onUpdateName(id, editValue.trim())
+    }
+    setEditingId(null)
+    setEditValue('')
+  }
+
+  const handleCancelEdit = () => {
+    setEditingId(null)
+    setEditValue('')
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, id: string) => {
+    if (e.key === 'Enter') {
+      handleSaveEdit(id)
+    } else if (e.key === 'Escape') {
+      handleCancelEdit()
+    }
+  }
 
   if (sources.length === 0) {
     return (
@@ -114,13 +146,36 @@ export function DataSourcesList({ sources, onDelete }: DataSourcesListProps) {
           <Card key={source.id}>
             <CardHeader>
               <div className="flex items-start justify-between gap-4">
-                <div className="flex-1">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    {getStatusIcon(source.status)}
-                    {source.name}
-                  </CardTitle>
+                <div className="flex-1 min-w-0">
+                  {editingId === source.id ? (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={editValue}
+                        onChange={(e) => setEditValue(e.target.value)}
+                        onKeyDown={(e) => handleKeyDown(e, source.id)}
+                        onBlur={() => handleSaveEdit(source.id)}
+                        autoFocus
+                        className="text-lg font-semibold"
+                      />
+                    </div>
+                  ) : (
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      {getStatusIcon(source.status)}
+                      <span className="truncate">{source.name}</span>
+                      {onUpdateName && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={() => handleStartEdit(source)}
+                        >
+                          <PencilSimple size={14} />
+                        </Button>
+                      )}
+                    </CardTitle>
+                  )}
                   {source.fileName && (
-                    <p className="text-sm text-muted-foreground font-mono mt-1">
+                    <p className="text-sm text-muted-foreground font-mono mt-1 truncate">
                       {source.fileName}
                     </p>
                   )}

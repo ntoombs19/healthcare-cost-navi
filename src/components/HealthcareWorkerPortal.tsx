@@ -75,6 +75,15 @@ export function HealthcareWorkerPortal({
     toast.success('Data source deleted')
   }
 
+  const handleUpdateSourceName = (id: string, newName: string) => {
+    setDataSources(current =>
+      current.map(source =>
+        source.id === id ? { ...source, name: newName } : source
+      )
+    )
+    toast.success('Data source name updated')
+  }
+
   const handleSendMessage = async (message: string) => {
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
@@ -168,7 +177,11 @@ export function HealthcareWorkerPortal({
         </TabsList>
 
         <TabsContent value="sources" className="mt-6">
-          <DataSourcesList sources={dataSources} onDelete={handleDeleteSource} />
+          <DataSourcesList 
+            sources={dataSources} 
+            onDelete={handleDeleteSource}
+            onUpdateName={handleUpdateSourceName}
+          />
         </TabsContent>
 
         <TabsContent value="insights" className="mt-6">
