@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { toast } from 'sonner'
 import { FileUpload } from '@/components/FileUpload'
 import { DataSourcesList } from '@/components/DataSourcesList'
+import { ReportingDashboard } from '@/components/ReportingDashboard'
 import type { DataSource, PricingRecord, DataSourceType } from '@/lib/types'
 import { parseCSVFile, validatePricingData } from '@/lib/data-parser'
 
@@ -125,38 +126,10 @@ export function HealthcareWorkerPortal({
         </TabsContent>
 
         <TabsContent value="insights" className="mt-6">
-          <div className="grid gap-6">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border bg-card p-6">
-                <div className="text-sm text-muted-foreground">Total Procedures</div>
-                <div className="text-3xl font-semibold tabular-nums mt-1">
-                  {pricingRecords.length.toLocaleString()}
-                </div>
-              </div>
-              <div className="rounded-lg border bg-card p-6">
-                <div className="text-sm text-muted-foreground">Avg. Cost</div>
-                <div className="text-3xl font-semibold tabular-nums mt-1">
-                  ${Math.round(
-                    pricingRecords.reduce((sum, r) => sum + (r.negotiatedRate || r.cashPrice || 0), 0) /
-                      pricingRecords.length || 0
-                  ).toLocaleString()}
-                </div>
-              </div>
-              <div className="rounded-lg border bg-card p-6">
-                <div className="text-sm text-muted-foreground">Data Sources</div>
-                <div className="text-3xl font-semibold tabular-nums mt-1">
-                  {dataSources.length}
-                </div>
-              </div>
-            </div>
-            
-            <div className="rounded-lg border bg-card p-8 text-center">
-              <ChartBar size={48} className="mx-auto mb-4 text-muted-foreground" />
-              <p className="text-muted-foreground">
-                Advanced reporting and insights coming soon
-              </p>
-            </div>
-          </div>
+          <ReportingDashboard 
+            dataSources={dataSources}
+            pricingRecords={pricingRecords}
+          />
         </TabsContent>
       </Tabs>
 

@@ -94,3 +94,66 @@ export interface HealthPlan {
   coverageStartDate: string
   coverageEndDate: string
 }
+
+export type PaymentStatus = 'paid' | 'pending' | 'denied' | 'partial'
+export type PaymentMethod = 'credit' | 'hsa' | 'self-pay' | 'insurance' | 'charity-care' | 'payment-plan'
+
+export interface BillingRecord {
+  id: string
+  patientId: string
+  serviceDate: string
+  procedureName: string
+  cptCode: string
+  providerName: string
+  billedAmount: number
+  insurancePayment: number
+  patientPayment: number
+  paymentStatus: PaymentStatus
+  paymentMethod?: PaymentMethod
+  insuranceCarrier?: string
+  planType?: PlanType
+  networkStatus?: NetworkStatus
+  deductibleMet: number
+  claimSubmitDate?: string
+  claimPaidDate?: string
+  daysToPayment?: number
+  denialReason?: string
+  region: string
+}
+
+export interface CostEstimatorInteraction {
+  id: string
+  timestamp: string
+  procedureName: string
+  cptCode?: string
+  region?: string
+  patientId?: string
+  resultsViewed: number
+}
+
+export interface PatientFinancialProfile {
+  id: string
+  planType: PlanType
+  deductibleProgress: number
+  outOfPocketProgress: number
+  riskScore: number
+  paymentHistory: 'on-time' | 'delayed' | 'delinquent'
+  charityEligible: boolean
+  region: string
+}
+
+export interface PriceTrendDataPoint {
+  month: string
+  averagePrice: number
+  count: number
+  region?: string
+  sourceType?: DataSourceType
+}
+
+export interface MarketplaceInsight {
+  category: string
+  insight: string
+  trend: 'up' | 'down' | 'stable'
+  magnitude: number
+  confidence: number
+}

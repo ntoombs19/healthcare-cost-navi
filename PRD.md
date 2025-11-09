@@ -36,11 +36,11 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 - **Success criteria**: Return accurate, contextualized answers with data source attribution; handle complex multi-source queries
 
 ### Reporting & Insights Dashboard
-- **Functionality**: Aggregate statistics, cost trends, and data source health monitoring
-- **Purpose**: Provide at-a-glance organizational financial intelligence and data quality oversight
-- **Trigger**: Navigate to Reporting & Insights tab
-- **Progression**: View dashboard → Analyze metrics (avg costs, procedure counts, source status) → Identify data gaps → Generate reports
-- **Success criteria**: Real-time calculation of key metrics; clear visualization of data quality; alerts for stale data sources
+- **Functionality**: Comprehensive analytics dashboard with marketplace pricing trends, patient affordability metrics, operational performance, carrier analysis, and behavioral insights, enhanced with AI-generated summaries and predictive alerts
+- **Purpose**: Provide healthcare administrators and financial navigators with data-driven insights to understand marketplace trends, identify revenue leakage, optimize operations, and support patient affordability programs
+- **Trigger**: Navigate to Reporting & Insights tab in Healthcare Worker Portal
+- **Progression**: Select filters (region, date range) → View overview metrics → Navigate analysis tabs (pricing trends, patient costs, operations, behavior) → Generate AI insights → Export reports as CSV → Share findings with stakeholders
+- **Success criteria**: Real-time calculation of 20+ key metrics across 5 analytical categories; AI-generated natural language summaries; predictive alerts for denial rates, payment delays, and revenue leakage; CSV export functionality for all major reports; role-based access controls
 
 ## Patient Experience Features
 
