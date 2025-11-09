@@ -51,6 +51,7 @@ export function LocationInput({
   }
 
   if (collapsed && location) {
+    const displayText = location.zipCode || location.displayName
     return (
       <Button
         variant="ghost"
@@ -59,12 +60,13 @@ export function LocationInput({
         className="h-auto py-1.5 px-3 gap-2"
       >
         <MapPin size={16} className="text-accent" weight="fill" />
-        <span className="text-sm">{location.displayName}</span>
+        <span className="text-sm">{displayText}</span>
       </Button>
     )
   }
 
   if (location && !showInput) {
+    const displayText = location.zipCode || location.displayName
     return (
       <Card className="p-4 border-accent/20 bg-accent/5">
         <div className="flex items-center justify-between gap-3">
@@ -72,7 +74,7 @@ export function LocationInput({
             <MapPin size={18} className="text-accent" weight="fill" />
             <div>
               <p className="text-sm font-medium">Your Location</p>
-              <p className="text-xs text-muted-foreground">{location.displayName}</p>
+              <p className="text-xs text-muted-foreground">{displayText}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
