@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Database, CloudArrowUp, ChartBar, Stack } from '@phosphor-icons/react'
+import { Database, CloudArrowUp, ChartBar } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { toast } from 'sonner'
 import { FileUpload } from '@/components/FileUpload'
-import { BulkFileUpload } from '@/components/BulkFileUpload'
 import { DataSourcesList } from '@/components/DataSourcesList'
 import type { DataSource, PricingRecord, DataSourceType } from '@/lib/types'
 import { parseCSVFile, validatePricingData } from '@/lib/data-parser'
@@ -24,7 +23,6 @@ export function HealthcareWorkerPortal({
   setPricingRecords,
 }: HealthcareWorkerPortalProps) {
   const [showImportDialog, setShowImportDialog] = useState(false)
-  const [showBulkImportDialog, setShowBulkImportDialog] = useState(false)
   const [activeTab, setActiveTab] = useState('sources')
 
   const handleFileUpload = async (file: File, sourceType: DataSourceType) => {
@@ -90,16 +88,10 @@ export function HealthcareWorkerPortal({
             Manage data sources, analyze trends, and generate reports
           </p>
         </div>
-        <div className="flex gap-2">
-          <Button onClick={() => setShowImportDialog(true)} variant="outline">
-            <CloudArrowUp size={20} className="mr-2" />
-            Import Single File
-          </Button>
-          <Button onClick={() => setShowBulkImportDialog(true)} variant="default">
-            <Stack size={20} className="mr-2" />
-            Bulk Import
-          </Button>
-        </div>
+        <Button onClick={() => setShowImportDialog(true)} variant="default">
+          <CloudArrowUp size={20} className="mr-2" />
+          Import Data
+        </Button>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -159,22 +151,13 @@ export function HealthcareWorkerPortal({
       </Tabs>
 
       <Dialog open={showImportDialog} onOpenChange={setShowImportDialog}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Import Healthcare Pricing Data</DialogTitle>
           </DialogHeader>
-          <FileUpload onUploadComplete={handleFileUpload} />
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={showBulkImportDialog} onOpenChange={setShowBulkImportDialog}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Bulk Import Healthcare Pricing Data</DialogTitle>
-          </DialogHeader>
-          <BulkFileUpload 
-            onUploadComplete={handleFileUpload} 
-            onClose={() => setShowBulkImportDialog(false)}
+          <FileUpload 
+            onUploadComplete={handleFileUpload}
+            onClose={() => setShowImportDialog(false)}
           />
         </DialogContent>
       </Dialog>
