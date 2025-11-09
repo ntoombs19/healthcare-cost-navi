@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { MagnifyingGlass, ArrowsLeftRight, ChatCircle } from '@phosphor-icons/react'
+import { MagnifyingGlass, ArrowsLeftRight, ChatCircle, ShieldCheck } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -8,6 +8,7 @@ import { SearchResults } from '@/components/SearchResults'
 import { ComparisonView } from '@/components/ComparisonView'
 import { LocationInput } from '@/components/LocationInput'
 import { ChatFlyout } from '@/components/ChatFlyout'
+import { MyPlan } from '@/components/MyPlan'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation } from '@/lib/types'
 import { explainCostBreakdown, compareProviders, queryAIAssistant } from '@/lib/ai-utils'
 import { calculateDistance } from '@/lib/location-utils'
@@ -224,7 +225,7 @@ export function PatientExperience({
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:inline-grid">
+        <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">
           <TabsTrigger value="search" className="gap-2">
             <MagnifyingGlass size={16} />
             <span className="hidden sm:inline">Cost Estimator</span>
@@ -239,6 +240,11 @@ export function PatientExperience({
                 {comparisonItems.length}
               </span>
             )}
+          </TabsTrigger>
+          <TabsTrigger value="plan" className="gap-2">
+            <ShieldCheck size={16} />
+            <span className="hidden sm:inline">My Plan</span>
+            <span className="sm:hidden">Plan</span>
           </TabsTrigger>
         </TabsList>
 
@@ -264,6 +270,10 @@ export function PatientExperience({
             aiComparison={aiComparison}
             isLoadingComparison={isLoadingComparison}
           />
+        </TabsContent>
+
+        <TabsContent value="plan" className="mt-6">
+          <MyPlan />
         </TabsContent>
       </Tabs>
 

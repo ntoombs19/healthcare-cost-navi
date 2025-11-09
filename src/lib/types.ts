@@ -54,3 +54,35 @@ export interface ChatMessage {
   timestamp: string
   citations?: string[]
 }
+
+export interface HealthPlan {
+  planName: string
+  insuranceCarrier: string
+  policyNumber: string
+  groupNumber?: string
+  deductible: {
+    individual: number
+    family?: number
+  }
+  deductibleMet: {
+    individual: number
+    family?: number
+  }
+  outOfPocketMax: {
+    individual: number
+    family?: number
+  }
+  outOfPocketMet: {
+    individual: number
+    family?: number
+  }
+  copays: {
+    primaryCare?: number
+    specialist?: number
+    urgentCare?: number
+    emergencyRoom?: number
+  }
+  coinsurance?: number
+  coverageStartDate: string
+  coverageEndDate: string
+}
