@@ -101,6 +101,54 @@ function App() {
     toast.success(`Loaded ${mockRecords.length} pricing records from ${regionName}`)
   }
 
+  const handleLoadAllRegions = () => {
+    const regions: Array<'417' | '816' | '573' | '479' | '918'> = ['417', '816', '573', '479', '918']
+    
+    regions.forEach((region) => {
+      let mockRecords: PricingRecord[]
+      let mockSource: DataSource
+
+      switch (region) {
+        case '816':
+          mockRecords = generate816MockData()
+          mockSource = get816MockDataSource()
+          break
+        case '573':
+          mockRecords = generate573MockData()
+          mockSource = get573MockDataSource()
+          break
+        case '479':
+          mockRecords = generate479MockData()
+          mockSource = get479MockDataSource()
+          break
+        case '918':
+          mockRecords = generate918MockData()
+          mockSource = get918MockDataSource()
+          break
+        default:
+          mockRecords = generate417MockData()
+          mockSource = getMockDataSource()
+      }
+      
+      mockSource.recordCount = mockRecords.length
+      
+      setDataSources((current) => {
+        const sources = current || []
+        const exists = sources.some(source => source.id === mockSource.id)
+        if (exists) {
+          return sources
+        }
+        return [...sources, mockSource]
+      })
+      
+      setPricingRecords((current) => {
+        const records = current || []
+        const filtered = records.filter(record => record.sourceId !== mockSource.id)
+        return [...filtered, ...mockRecords]
+      })
+    })
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/60">
@@ -152,6 +200,7 @@ function App() {
             setChatMessages={setChatMessages}
             comparisonItems={comparisonItems || []}
             setComparisonItems={setComparisonItems}
+            onLoadAllRegions={handleLoadAllRegions}
           />
         )}
 

@@ -20,6 +20,7 @@ interface PatientExperienceProps {
   setChatMessages: (updater: (current: ChatMessage[]) => ChatMessage[]) => void
   comparisonItems: ComparisonItem[]
   setComparisonItems: (updater: (current: ComparisonItem[]) => ComparisonItem[]) => void
+  onLoadAllRegions: () => void
 }
 
 export function PatientExperience({
@@ -29,6 +30,7 @@ export function PatientExperience({
   setChatMessages,
   comparisonItems,
   setComparisonItems,
+  onLoadAllRegions,
 }: PatientExperienceProps) {
   const [patientLocation, setPatientLocation] = useKV<PatientLocation | null>('patient-location', null)
   const [healthPlan, setHealthPlan] = useKV<HealthPlan | null>('health-plan', null)
@@ -42,6 +44,7 @@ export function PatientExperience({
   const [isLoadingComparison, setIsLoadingComparison] = useState(false)
   const [chatFlyoutOpen, setChatFlyoutOpen] = useState(false)
   const [isChatLoading, setIsChatLoading] = useState(false)
+  const [dataLoadedForSearch, setDataLoadedForSearch] = useKV<boolean>('data-loaded-for-search', false)
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query)
@@ -49,6 +52,11 @@ export function PatientExperience({
     if (!query.trim()) {
       setSearchResults([])
       return
+    }
+
+    if (!dataLoadedForSearch) {
+      onLoadAllRegions()
+      setDataLoadedForSearch(true)
     }
 
     setIsSearching(true)
@@ -70,7 +78,16 @@ export function PatientExperience({
         toast.info('No results found for your search')
       }
     }, 300)
-  }, [pricingRecords])
+  }, [pricingRecords, dataLoadedForSearch, onLoadAllRegions, setDataLoadedForSearch])
+
+  const handleLocationChange = useCallback((location: PatientLocation | null) => {
+    setPatientLocation(location)
+    
+    if (location && !dataLoadedForSearch) {
+      onLoadAllRegions()
+      setDataLoadedForSearch(true)
+    }
+  }, [setPatientLocation, dataLoadedForSearch, onLoadAllRegions, setDataLoadedForSearch])
 
   useEffect(() => {
     if (searchQuery) {
@@ -218,7 +235,7 @@ export function PatientExperience({
         {locationCollapsed && patientLocation && (
           <LocationInput 
             location={patientLocation} 
-            onLocationChange={setPatientLocation}
+            onLocationChange={handleLocationChange}
             collapsed={locationCollapsed}
             onToggleCollapse={setLocationCollapsed}
           />
@@ -228,7 +245,7 @@ export function PatientExperience({
       {!locationCollapsed && (
         <LocationInput 
           location={patientLocation || null} 
-          onLocationChange={setPatientLocation}
+          onLocationChange={handleLocationChange}
           collapsed={false}
           onToggleCollapse={setLocationCollapsed}
         />
