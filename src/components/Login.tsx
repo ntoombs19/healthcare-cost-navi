@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Database, User, Users } from '@phosphor-icons/react'
+import { Sailboat, User, Users } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import type { UserRole, Patient, HealthcareWorker, AuthenticatedUser } from '@/lib/types'
 import { SEED_PATIENT, SEED_HEALTHCARE_WORKER } from '@/lib/auth-data'
@@ -52,10 +52,10 @@ export function Login({ onLogin }: LoginProps) {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary">
-            <Database size={32} className="text-primary-foreground" weight="bold" />
+            <Sailboat size={32} className="text-primary-foreground" weight="bold" />
           </div>
           <h1 className="text-3xl font-semibold tracking-tight">HealthCost Navigator</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Transparent Healthcare Pricing</p>
+          <p className="mt-2 text-sm text-muted-foreground">Making Waves in Healthcare Pricing</p>
         </div>
 
         <Tabs defaultValue="patient" className="w-full">

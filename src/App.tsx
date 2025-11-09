@@ -80,7 +80,7 @@ function App() {
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">HealthCost Navigator</h1>
-              <p className="text-xs text-muted-foreground">Making Waves with Healthcare Pricing</p>
+              <p className="text-xs text-muted-foreground">Making Waves in Healthcare Pricing</p>
             </div>
           </div>
 
