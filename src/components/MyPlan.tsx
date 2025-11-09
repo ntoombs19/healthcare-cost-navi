@@ -1,21 +1,27 @@
 import { useState } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan } from '@phosphor-icons/react'
+import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass } from '@phosphor-icons/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { InsuranceCardUpload } from '@/components/InsuranceCardUpload'
 import { toast } from 'sonner'
 import type { HealthPlan } from '@/lib/types'
+import { verifyInsuranceEligibility, getSampleInsurancePlans } from '@/services/insuranceAPI'
+import type { EligibilityRequest } from '@/services/insuranceAPI'
 
 export function MyPlan() {
   const [healthPlan, setHealthPlan] = useKV<HealthPlan | null>('health-plan', null)
   const [isEditing, setIsEditing] = useState(false)
   const [editForm, setEditForm] = useState<Partial<HealthPlan>>({})
   const [isUploadOpen, setIsUploadOpen] = useState(false)
+  const [isVerifying, setIsVerifying] = useState(false)
+  const [verificationError, setVerificationError] = useState<string | null>(null)
+  const [showSamplePlans, setShowSamplePlans] = useState(false)
 
   const handleEditOpen = () => {
     setEditForm(healthPlan || {
@@ -56,6 +62,65 @@ export function MyPlan() {
     setIsEditing(true)
   }
 
+  const handleVerifyEligibility = async () => {
+    if (!editForm.policyNumber || !editForm.insuranceCarrier) {
+      toast.error('Please enter at least a Policy Number and Insurance Carrier')
+      return
+    }
+
+    setIsVerifying(true)
+    setVerificationError(null)
+
+    try {
+      const request: EligibilityRequest = {
+        policyNumber: editForm.policyNumber,
+        groupNumber: editForm.groupNumber,
+        insuranceCarrier: editForm.insuranceCarrier
+      }
+
+      const response = await verifyInsuranceEligibility(request)
+
+      if (response.success && response.plan) {
+        setEditForm(prev => ({
+          ...response.plan,
+          ...prev,
+          planName: response.plan?.planName || prev.planName,
+          insuranceCarrier: response.plan?.insuranceCarrier || prev.insuranceCarrier
+        }))
+        toast.success('Insurance verified! Plan details auto-filled')
+        setVerificationError(null)
+      } else {
+        setVerificationError(response.error || 'Unable to verify insurance')
+        toast.error(response.error || 'Unable to verify insurance')
+      }
+    } catch (error) {
+      setVerificationError('Verification service unavailable')
+      toast.error('Verification service unavailable')
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
+  const handleLoadSamplePlan = async (sampleRequest: EligibilityRequest) => {
+    setIsVerifying(true)
+    setVerificationError(null)
+    setShowSamplePlans(false)
+
+    try {
+      const response = await verifyInsuranceEligibility(sampleRequest)
+
+      if (response.success && response.plan) {
+        setEditForm(response.plan as Partial<HealthPlan>)
+        setIsEditing(true)
+        toast.success(`Loaded sample plan: ${response.plan.planName}`)
+      }
+    } catch (error) {
+      toast.error('Unable to load sample plan')
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
   const calculateProgress = (met: number, total: number) => {
     if (total === 0) return 0
     return Math.min((met / total) * 100, 100)
@@ -79,6 +144,8 @@ export function MyPlan() {
   }
 
   if (!healthPlan) {
+    const samplePlans = getSampleInsurancePlans()
+
     return (
       <div className="flex flex-col items-center justify-center py-16">
         <Card className="w-full max-w-2xl border-dashed">
@@ -88,7 +155,7 @@ export function MyPlan() {
             <p className="text-muted-foreground mb-6 max-w-md">
               Add your health insurance plan details to track your deductible, see your copays, and better understand your healthcare costs.
             </p>
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-wrap justify-center">
               <Button onClick={() => setIsUploadOpen(true)} size="lg" className="gap-2">
                 <Scan size={20} />
                 Scan Insurance Card
@@ -97,9 +164,54 @@ export function MyPlan() {
                 <Plus size={20} />
                 Enter Manually
               </Button>
+              <Button onClick={() => setShowSamplePlans(true)} size="lg" variant="outline" className="gap-2">
+                <Sparkle size={20} weight="fill" />
+                Try Sample Plan
+              </Button>
             </div>
           </CardContent>
         </Card>
+
+        <Dialog open={showSamplePlans} onOpenChange={setShowSamplePlans}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Sparkle size={24} className="text-accent" weight="fill" />
+                Sample Insurance Plans
+              </DialogTitle>
+              <DialogDescription>
+                Choose a sample plan to see how HealthCost Navigator works. These are realistic examples based on common insurance plans.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-3 max-h-[60vh] overflow-y-auto">
+              {samplePlans.map((sample, index) => (
+                <Card
+                  key={index}
+                  className="cursor-pointer hover:border-primary/50 transition-colors"
+                  onClick={() => handleLoadSamplePlan(sample)}
+                >
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1">
+                        <h4 className="font-semibold mb-1">{sample.insuranceCarrier}</h4>
+                        <p className="text-sm text-muted-foreground mb-2">
+                          Policy: {sample.policyNumber} • Group: {sample.groupNumber}
+                        </p>
+                        <div className="flex gap-4 text-xs text-muted-foreground">
+                          <span>Patient: {sample.patientName}</span>
+                          <span>DOB: {sample.dateOfBirth}</span>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="sm">
+                        Load
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </DialogContent>
+        </Dialog>
 
         <InsuranceCardUpload
           open={isUploadOpen}
@@ -115,7 +227,13 @@ export function MyPlan() {
                 Enter your health insurance plan details
               </DialogDescription>
             </DialogHeader>
-            <PlanForm editForm={editForm} setEditForm={setEditForm} />
+            <PlanForm 
+              editForm={editForm} 
+              setEditForm={setEditForm}
+              onVerifyEligibility={handleVerifyEligibility}
+              isVerifying={isVerifying}
+              verificationError={verificationError}
+            />
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsEditing(false)}>
                 <X size={16} className="mr-2" />
@@ -328,7 +446,13 @@ export function MyPlan() {
               Update your health insurance plan details
             </DialogDescription>
           </DialogHeader>
-          <PlanForm editForm={editForm} setEditForm={setEditForm} />
+          <PlanForm 
+            editForm={editForm} 
+            setEditForm={setEditForm}
+            onVerifyEligibility={handleVerifyEligibility}
+            isVerifying={isVerifying}
+            verificationError={verificationError}
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsEditing(false)}>
               <X size={16} className="mr-2" />
@@ -347,15 +471,51 @@ export function MyPlan() {
 
 function PlanForm({ 
   editForm, 
-  setEditForm 
+  setEditForm,
+  onVerifyEligibility,
+  isVerifying,
+  verificationError
 }: { 
   editForm: Partial<HealthPlan>
-  setEditForm: (form: Partial<HealthPlan>) => void 
+  setEditForm: (form: Partial<HealthPlan>) => void
+  onVerifyEligibility?: () => Promise<void>
+  isVerifying?: boolean
+  verificationError?: string | null
 }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-4">
-        <h4 className="font-medium">Basic Information</h4>
+        <div className="flex items-center justify-between">
+          <h4 className="font-medium">Basic Information</h4>
+          {onVerifyEligibility && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onVerifyEligibility}
+              disabled={isVerifying || !editForm.policyNumber || !editForm.insuranceCarrier}
+              className="gap-2"
+            >
+              {isVerifying ? (
+                <>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  Verifying...
+                </>
+              ) : (
+                <>
+                  <MagnifyingGlass size={16} />
+                  Auto-Fill from Insurance
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+
+        {verificationError && (
+          <Alert variant="destructive">
+            <AlertDescription>{verificationError}</AlertDescription>
+          </Alert>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="plan-name">Plan Name *</Label>
@@ -394,6 +554,15 @@ function PlanForm({
             />
           </div>
         </div>
+
+        {onVerifyEligibility && (
+          <Alert className="bg-accent/5 border-accent/20">
+            <Sparkle size={16} className="text-accent" weight="fill" />
+            <AlertDescription className="text-sm">
+              Enter your Policy Number and Insurance Carrier, then click "Auto-Fill from Insurance" to automatically populate deductible, copays, and other plan details.
+            </AlertDescription>
+          </Alert>
+        )}
       </div>
 
       <div className="grid gap-4">

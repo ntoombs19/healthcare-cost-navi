@@ -52,11 +52,13 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 - **Success criteria**: Surface results from all imported data sources; show cost variations and proximity clearly; easy filtering and sorting by price and distance
 
 ### Financial Wellness Tools
-- **Functionality**: AI-powered explanations of healthcare costs, procedure breakdowns, and financial guidance
-- **Purpose**: Demystify complex medical pricing and empower patients to understand their healthcare expenses
-- **Trigger**: Patient clicks "Explain" on any procedure or views Financial Wellness tab
-- **Progression**: Request explanation → AI generates clear cost breakdown → Receive guidance on pricing factors → Save to wellness history → Access past explanations
-- **Success criteria**: Plain-language explanations; actionable financial insights; persistent wellness history
+- **Functionality**: AI-powered explanations of healthcare costs, procedure breakdowns, and financial guidance; personal health insurance plan tracking with automatic verification
+- **Purpose**: Demystify complex medical pricing, empower patients to understand their healthcare expenses, and provide easy access to insurance benefit details
+- **Trigger**: Patient clicks "Explain" on any procedure, views Financial Wellness tab, or adds/manages their health insurance plan
+- **Progression**: 
+  - **Cost Explanation**: Request explanation → AI generates clear cost breakdown → Receive guidance on pricing factors → Save to wellness history → Access past explanations
+  - **Plan Management**: Add plan via insurance card scan OR manual entry → Auto-fill benefits via eligibility verification API → Review deductibles, copays, OOP max → Track progress through plan year
+- **Success criteria**: Plain-language explanations; actionable financial insights; persistent wellness history; accurate insurance benefit details auto-populated from carrier verification
 
 ### Communication and Follow-up (Compare Options)
 - **Functionality**: Side-by-side comparison of pricing for same procedure across providers/plans with location and distance information alongside AI analysis
@@ -77,6 +79,12 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 - **Patient Location Entry**: Patients can add location via free-text input supporting formats like "Seattle, WA", "New York", or "98101"; invalid formats prompt helpful examples
 - **Distance Calculation Without Location**: When patient hasn't set location, distance indicators are hidden; all sorting and filtering still works based on price and other factors
 - **Incomplete Provider Locations**: When provider location is missing or unparseable, show location as-is without distance calculation; don't exclude from results
+- **Insurance Eligibility Verification**: 
+  - **Success Path**: Policy number and carrier matched → Full benefits auto-populated → User reviews and confirms
+  - **Partial Match**: Carrier recognized but policy not found → Generate realistic plan based on carrier patterns → User reviews and edits
+  - **No Match**: Unrecognized carrier or invalid policy → Clear error message → User falls back to manual entry
+  - **API Timeout**: Network or service delay → Show loading state → Timeout after 10s → Offer manual entry option
+- **Sample Plans**: Demo users can load pre-configured realistic insurance plans to explore features without real data entry
 
 ## Design Direction
 
