@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
-import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass, Warning } from '@phosphor-icons/react'
+import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass, Warning, Spinner } from '@phosphor-icons/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -24,6 +24,11 @@ export function MyPlan() {
   const [isVerifying, setIsVerifying] = useState(false)
   const [verificationError, setVerificationError] = useState<string | null>(null)
   const [showSamplePlans, setShowSamplePlans] = useState(false)
+  const [isInitialLoad, setIsInitialLoad] = useState(true)
+
+  useEffect(() => {
+    setIsInitialLoad(false)
+  }, [])
 
   const handleEditOpen = () => {
     setEditForm(healthPlan || {
@@ -146,6 +151,19 @@ export function MyPlan() {
   }
 
   if (!healthPlan) {
+    if (isInitialLoad) {
+      return (
+        <div className="flex flex-col items-center justify-center py-16">
+          <Card className="w-full max-w-2xl">
+            <CardContent className="flex flex-col items-center justify-center py-12 px-6">
+              <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mb-4" />
+              <p className="text-muted-foreground">Loading your plan...</p>
+            </CardContent>
+          </Card>
+        </div>
+      )
+    }
+
     const samplePlans = getSampleInsurancePlans()
 
     return (
