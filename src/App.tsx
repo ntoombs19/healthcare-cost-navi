@@ -1,4 +1,5 @@
 import { useKV } from '@github/spark/hooks'
+import { useEffect } from 'react'
 import { Database, Users, User, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -31,6 +32,19 @@ function App() {
   const [pricingRecords, setPricingRecords] = useKV<PricingRecord[]>('health-pricing-records', [])
   const [chatMessages, setChatMessages] = useKV<ChatMessage[]>('health-chat-history', [])
   const [comparisonItems, setComparisonItems] = useKV<ComparisonItem[]>('health-comparison-items', [])
+  const [hasSeeded, setHasSeeded] = useKV<boolean>('health-data-seeded', false)
+
+  useEffect(() => {
+    if (!hasSeeded && (pricingRecords || []).length === 0 && (dataSources || []).length === 0) {
+      const mockRecords = generate417MockData()
+      const mockSource = getMockDataSource()
+      mockSource.recordCount = mockRecords.length
+      
+      setDataSources([mockSource])
+      setPricingRecords(mockRecords)
+      setHasSeeded(true)
+    }
+  }, [hasSeeded, pricingRecords, dataSources, setDataSources, setPricingRecords, setHasSeeded])
 
   const handleLoadMockData = (
     region: '417' | '816' | '573' | '479' | '918'

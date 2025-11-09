@@ -51,7 +51,9 @@ export function LocationInput({
   }
 
   if (collapsed && location) {
-    const displayText = location.zipCode || location.displayName
+    const displayText = location.zipCode 
+      ? location.zipCode 
+      : location.displayName
     return (
       <Button
         variant="ghost"
@@ -66,7 +68,9 @@ export function LocationInput({
   }
 
   if (location && !showInput) {
-    const displayText = location.zipCode || location.displayName
+    const displayText = location.zipCode 
+      ? location.zipCode 
+      : location.displayName
     return (
       <Card className="p-4 border-accent/20 bg-accent/5">
         <div className="flex items-center justify-between gap-3">
