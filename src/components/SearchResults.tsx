@@ -330,7 +330,7 @@ export function SearchResults({
       ) : filteredRecords.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="text-muted-foreground">
-            No results found. Try a different search term or import more data.
+            No results found. Try a different search term or select different filters.
           </p>
         </Card>
       ) : (
