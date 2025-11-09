@@ -79,6 +79,15 @@ export function HealthcareWorkerPortal({
     toast.success('Data source name updated')
   }
 
+  const handleUpdateSourceType = (id: string, newSource: string) => {
+    setDataSources(current =>
+      current.map(source =>
+        source.id === id ? { ...source, type: newSource as DataSourceType } : source
+      )
+    )
+    toast.success('Data source updated')
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
@@ -111,6 +120,7 @@ export function HealthcareWorkerPortal({
             sources={dataSources} 
             onDelete={handleDeleteSource}
             onUpdateName={handleUpdateSourceName}
+            onUpdateSource={handleUpdateSourceType}
           />
         </TabsContent>
 

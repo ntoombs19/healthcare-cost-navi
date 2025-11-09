@@ -12,11 +12,14 @@ interface DataSourcesListProps {
   sources: DataSource[]
   onDelete: (id: string) => void
   onUpdateName?: (id: string, newName: string) => void
+  onUpdateSource?: (id: string, newSource: string) => void
 }
 
-export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSourcesListProps) {
+export function DataSourcesList({ sources, onDelete, onUpdateName, onUpdateSource }: DataSourcesListProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState('')
+  const [editingSourceId, setEditingSourceId] = useState<string | null>(null)
+  const [editSourceValue, setEditSourceValue] = useState('')
 
   const getStatusIcon = (status: DataSource['status']) => {
     switch (status) {
@@ -88,6 +91,32 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
       handleSaveEdit(id)
     } else if (e.key === 'Escape') {
       handleCancelEdit()
+    }
+  }
+
+  const handleStartEditSource = (source: DataSource) => {
+    setEditingSourceId(source.id)
+    setEditSourceValue(source.type)
+  }
+
+  const handleSaveEditSource = (id: string) => {
+    if (editSourceValue.trim() && onUpdateSource) {
+      onUpdateSource(id, editSourceValue.trim())
+    }
+    setEditingSourceId(null)
+    setEditSourceValue('')
+  }
+
+  const handleCancelEditSource = () => {
+    setEditingSourceId(null)
+    setEditSourceValue('')
+  }
+
+  const handleKeyDownSource = (e: React.KeyboardEvent<HTMLInputElement>, id: string) => {
+    if (e.key === 'Enter') {
+      handleSaveEditSource(id)
+    } else if (e.key === 'Escape') {
+      handleCancelEditSource()
     }
   }
 
@@ -184,9 +213,34 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
             <CardContent>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge className={getTypeColor(source.type)}>
-                    {source.type.replace('-', ' ')}
-                  </Badge>
+                  {editingSourceId === source.id ? (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={editSourceValue}
+                        onChange={(e) => setEditSourceValue(e.target.value)}
+                        onKeyDown={(e) => handleKeyDownSource(e, source.id)}
+                        onBlur={() => handleSaveEditSource(source.id)}
+                        autoFocus
+                        className="text-sm h-7 max-w-[200px]"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1">
+                      <Badge className={getTypeColor(source.type)}>
+                        {source.type.replace('-', ' ')}
+                      </Badge>
+                      {onUpdateSource && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 shrink-0"
+                          onClick={() => handleStartEditSource(source)}
+                        >
+                          <PencilSimple size={12} />
+                        </Button>
+                      )}
+                    </div>
+                  )}
                   <Badge variant="outline">{source.recordCount.toLocaleString()} records</Badge>
                 </div>
 
