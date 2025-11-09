@@ -1,4 +1,4 @@
-import { X, Sparkle } from '@phosphor-icons/react'
+import { X, Sparkle, NavigationArrow } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import type { ComparisonItem } from '@/lib/types'
 import { formatCurrency } from '@/lib/data-parser'
+import { formatDistance } from '@/lib/location-utils'
 
 interface ComparisonViewProps {
   items: ComparisonItem[]
@@ -114,6 +115,12 @@ export function ComparisonView({
                   <p className="font-medium">{item.providerName}</p>
                   {item.location && (
                     <p className="text-sm text-muted-foreground">{item.location}</p>
+                  )}
+                  {item.distance !== undefined && (
+                    <div className="flex items-center gap-1 mt-1 text-sm text-accent font-medium">
+                      <NavigationArrow size={14} weight="fill" />
+                      {formatDistance(item.distance)}
+                    </div>
                   )}
                 </div>
 

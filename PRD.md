@@ -45,11 +45,11 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 ## Patient Experience Features
 
 ### Transparent Cost Estimator
-- **Functionality**: Search for specific procedures, providers, or facilities with transparent pricing from all data sources
-- **Purpose**: Enable informed decision-making by surfacing actual pricing variations across providers
-- **Trigger**: Patient enters procedure name, CPT code, or provider name in search
-- **Progression**: Enter search term → View results with pricing → Filter by source/location → Sort by cost → Add to comparison → Get AI explanation
-- **Success criteria**: Surface results from all imported data sources; show cost variations clearly; easy filtering and sorting
+- **Functionality**: Search for specific procedures, providers, or facilities with transparent pricing from all data sources, with location-based filtering
+- **Purpose**: Enable informed decision-making by surfacing actual pricing variations across providers and showing which services are closest to the patient
+- **Trigger**: Patient enters procedure name, CPT code, or provider name in search; adds location via city/state or ZIP code
+- **Progression**: Add location (optional) → Enter search term → View results with pricing and distance → Filter by source/location → Sort by cost or proximity → Add to comparison → Get AI explanation
+- **Success criteria**: Surface results from all imported data sources; show cost variations and proximity clearly; easy filtering and sorting by price and distance
 
 ### Financial Wellness Tools
 - **Functionality**: AI-powered explanations of healthcare costs, procedure breakdowns, and financial guidance
@@ -59,11 +59,11 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 - **Success criteria**: Plain-language explanations; actionable financial insights; persistent wellness history
 
 ### Communication and Follow-up (Compare Options)
-- **Functionality**: Side-by-side comparison of pricing for same procedure across providers/plans with AI analysis
-- **Purpose**: Quantify potential savings and identify best value options for specific procedures
+- **Functionality**: Side-by-side comparison of pricing for same procedure across providers/plans with location and distance information alongside AI analysis
+- **Purpose**: Quantify potential savings and identify best value options considering both price and proximity
 - **Trigger**: Patient adds items to comparison from search results
-- **Progression**: Add procedures to compare → View comparison grid → Request AI analysis → Review savings potential → Identify lowest cost option
-- **Success criteria**: Clear visualization of price differences; highlight potential savings; AI explains key differences between options
+- **Progression**: Add procedures to compare → View comparison grid with price and distance → Request AI analysis → Review savings potential and location trade-offs → Identify optimal option balancing cost and convenience
+- **Success criteria**: Clear visualization of price differences and proximity; highlight potential savings; AI explains key differences including location considerations
 
 ## Edge Case Handling
 
@@ -74,7 +74,9 @@ A healthcare cost transparency platform that aggregates and analyzes pricing dat
 - **Ambiguous Medical Terms**: AI offers disambiguation options (e.g., "MRI" → "MRI brain vs. MRI knee vs. MRI spine")
 - **Conflicting Pricing**: When multiple sources show different prices for same service, display all with sources and explain potential reasons
 - **Large File Imports**: Show progress indicator; process in background; allow continued browsing during import (worker portal only)
-- **Patient Access to Worker Features**: Clear messaging that data import requires healthcare worker role; easy toggle to switch roles
+- **Patient Location Entry**: Patients can add location via free-text input supporting formats like "Seattle, WA", "New York", or "98101"; invalid formats prompt helpful examples
+- **Distance Calculation Without Location**: When patient hasn't set location, distance indicators are hidden; all sorting and filtering still works based on price and other factors
+- **Incomplete Provider Locations**: When provider location is missing or unparseable, show location as-is without distance calculation; don't exclude from results
 
 ## Design Direction
 
@@ -167,6 +169,8 @@ Animations should reassure and guide—subtle transitions that communicate syste
   - Sparkle: AI assistant features (both experiences)
   - Database: Data sources management (worker portal)
   - ChartBar: Reporting and insights (worker portal)
+  - MapPin: Provider location display
+  - NavigationArrow: Distance indicator from patient location
   - Warning / Info: Alerts and tooltips
   - Check / X: Validation states
 

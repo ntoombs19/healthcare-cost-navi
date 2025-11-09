@@ -37,6 +37,14 @@ export interface ComparisonItem {
   insurancePlan?: string
   location?: string
   sourceType: DataSourceType
+  distance?: number
+}
+
+export interface PatientLocation {
+  city?: string
+  state?: string
+  zipCode?: string
+  displayName: string
 }
 
 export interface ChatMessage {

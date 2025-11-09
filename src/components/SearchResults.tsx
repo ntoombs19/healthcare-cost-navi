@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MagnifyingGlass, Sparkle, MapPin, Plus } from '@phosphor-icons/react'
+import { MagnifyingGlass, Sparkle, MapPin, Plus, NavigationArrow } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,8 +12,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { PricingRecord, DataSourceType } from '@/lib/types'
+import type { PricingRecord, DataSourceType, PatientLocation } from '@/lib/types'
 import { formatCurrency } from '@/lib/data-parser'
+import { calculateDistance, formatDistance } from '@/lib/location-utils'
 
 interface SearchResultsProps {
   records: PricingRecord[]
@@ -21,6 +22,7 @@ interface SearchResultsProps {
   onSearch: (query: string) => void
   onExplain: (record: PricingRecord) => void
   onAddToComparison: (record: PricingRecord) => void
+  patientLocation: PatientLocation | null
 }
 
 export function SearchResults({
@@ -29,10 +31,11 @@ export function SearchResults({
   onSearch,
   onExplain,
   onAddToComparison,
+  patientLocation,
 }: SearchResultsProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [sourceFilter, setSourceFilter] = useState<string>('all')
-  const [sortBy, setSortBy] = useState<'price-asc' | 'price-desc' | 'name'>('price-asc')
+  const [sortBy, setSortBy] = useState<'price-asc' | 'price-desc' | 'name' | 'distance'>('price-asc')
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -55,6 +58,12 @@ export function SearchResults({
   }
 
   const filteredRecords = records
+    .map(record => ({
+      ...record,
+      distance: patientLocation && record.location 
+        ? calculateDistance(patientLocation, record.location)
+        : undefined
+    }))
     .filter(record => {
       if (sourceFilter !== 'all') {
         const sourceType = getSourceLabel(record.sourceId)
@@ -68,6 +77,12 @@ export function SearchResults({
       
       if (sortBy === 'price-asc') return priceA - priceB
       if (sortBy === 'price-desc') return priceB - priceA
+      if (sortBy === 'distance') {
+        if (a.distance === undefined && b.distance === undefined) return 0
+        if (a.distance === undefined) return 1
+        if (b.distance === undefined) return -1
+        return a.distance - b.distance
+      }
       return a.providerName.localeCompare(b.providerName)
     })
 
@@ -112,6 +127,9 @@ export function SearchResults({
               <SelectItem value="price-asc">Price: Low to High</SelectItem>
               <SelectItem value="price-desc">Price: High to Low</SelectItem>
               <SelectItem value="name">Provider Name</SelectItem>
+              {patientLocation && (
+                <SelectItem value="distance">Distance: Nearest First</SelectItem>
+              )}
             </SelectContent>
           </Select>
         </div>
@@ -162,6 +180,15 @@ export function SearchResults({
                             <span className="flex items-center gap-1">
                               <MapPin size={14} />
                               {record.location}
+                            </span>
+                          </>
+                        )}
+                        {record.distance !== undefined && patientLocation && (
+                          <>
+                            <span>•</span>
+                            <span className="flex items-center gap-1 text-accent font-medium">
+                              <NavigationArrow size={14} weight="fill" />
+                              {formatDistance(record.distance)}
                             </span>
                           </>
                         )}

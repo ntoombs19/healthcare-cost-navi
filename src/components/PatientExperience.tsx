@@ -1,11 +1,14 @@
 import { useState, useCallback } from 'react'
+import { useKV } from '@github/spark/hooks'
 import { MagnifyingGlass, ArrowsLeftRight, Heart } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { toast } from 'sonner'
 import { SearchResults } from '@/components/SearchResults'
 import { ComparisonView } from '@/components/ComparisonView'
-import type { DataSource, PricingRecord, ChatMessage, ComparisonItem } from '@/lib/types'
+import { LocationInput } from '@/components/LocationInput'
+import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation } from '@/lib/types'
 import { explainCostBreakdown, compareProviders } from '@/lib/ai-utils'
+import { calculateDistance } from '@/lib/location-utils'
 
 interface PatientExperienceProps {
   dataSources: DataSource[]
@@ -24,6 +27,7 @@ export function PatientExperience({
   comparisonItems,
   setComparisonItems,
 }: PatientExperienceProps) {
+  const [patientLocation, setPatientLocation] = useKV<PatientLocation | null>('patient-location', null)
   const [searchResults, setSearchResults] = useState<PricingRecord[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [aiComparison, setAiComparison] = useState<string>()
@@ -83,6 +87,10 @@ export function PatientExperience({
   }
 
   const handleAddToComparison = (record: PricingRecord) => {
+    const distance = patientLocation && record.location 
+      ? calculateDistance(patientLocation, record.location)
+      : undefined
+
     const item: ComparisonItem = {
       id: record.id,
       providerName: record.providerName,
@@ -91,6 +99,7 @@ export function PatientExperience({
       insurancePlan: record.insurancePlan,
       location: record.location,
       sourceType: dataSources.find(s => s.id === record.sourceId)?.type || 'employer',
+      distance,
     }
 
     setComparisonItems(current => {
@@ -140,6 +149,11 @@ export function PatientExperience({
         </p>
       </div>
 
+      <LocationInput 
+        location={patientLocation || null} 
+        onLocationChange={setPatientLocation}
+      />
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">
           <TabsTrigger value="search" className="gap-2">
@@ -176,6 +190,7 @@ export function PatientExperience({
             onSearch={handleSearch}
             onExplain={handleExplain}
             onAddToComparison={handleAddToComparison}
+            patientLocation={patientLocation || null}
           />
         </TabsContent>
 
