@@ -153,12 +153,7 @@ export function SearchResults({
       }
 
       if (networkFilter !== 'all') {
-        if (networkFilter === 'my-network' && healthPlan) {
-          if (record.networkStatus !== 'in-network' || 
-              (record.insuranceCarrier && record.insuranceCarrier !== healthPlan.insuranceCarrier)) {
-            return false
-          }
-        } else if (networkFilter === 'in-network' && record.networkStatus !== 'in-network') {
+        if (networkFilter === 'in-network' && record.networkStatus !== 'in-network') {
           return false
         } else if (networkFilter === 'out-of-network' && record.networkStatus !== 'out-of-network') {
           return false
@@ -261,9 +256,6 @@ export function SearchResults({
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Networks</SelectItem>
-              {healthPlan && (
-                <SelectItem value="my-network">My Insurance Network</SelectItem>
-              )}
               <SelectItem value="in-network">In-Network</SelectItem>
               <SelectItem value="out-of-network">Out-of-Network</SelectItem>
             </SelectContent>
