@@ -99,9 +99,6 @@ export function LocationInput({ location, onLocationChange }: LocationInputProps
               </Button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground">
-            Examples: "Seattle, WA", "New York, NY", "98101", or "10001"
-          </p>
         </form>
       </Card>
     )
