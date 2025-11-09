@@ -17,13 +17,11 @@ interface AIChatProps {
 
 export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
   const [input, setInput] = useState('')
-  const scrollRef = useRef<HTMLDivElement>(null)
+  const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-    }
-  }, [messages])
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, isLoading])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,8 +41,8 @@ export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
 
   return (
     <div className="flex h-full flex-col gap-4">
-      <ScrollArea className="flex-1 pr-4" ref={scrollRef}>
-        <div className="flex flex-col gap-4">
+      <ScrollArea className="flex-1">
+        <div className="flex flex-col gap-4 pr-4">
           {messages.length === 0 && (
             <Card className="p-6 border-accent/20 bg-accent/5">
               <div className="flex items-start gap-3">
@@ -125,6 +123,7 @@ export function AIChat({ messages, onSendMessage, isLoading }: AIChatProps) {
               </Card>
             </div>
           )}
+          <div ref={messagesEndRef} />
         </div>
       </ScrollArea>
 
