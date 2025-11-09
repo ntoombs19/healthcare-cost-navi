@@ -12,6 +12,7 @@ import { MyPlan } from '@/components/MyPlan'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation, HealthPlan } from '@/lib/types'
 import { explainCostBreakdown, compareProviders, queryAIAssistant } from '@/lib/ai-utils'
 import { calculateDistance } from '@/lib/location-utils'
+import { scoreSearchMatch } from '@/lib/search-utils'
 
 interface PatientExperienceProps {
   dataSources: DataSource[]
@@ -62,19 +63,19 @@ export function PatientExperience({
     setIsSearching(true)
     
     setTimeout(() => {
-      const normalizedQuery = query.toLowerCase()
-      const results = pricingRecords.filter(
-        record =>
-          record.procedureName.toLowerCase().includes(normalizedQuery) ||
-          record.providerName.toLowerCase().includes(normalizedQuery) ||
-          record.cptCode?.toLowerCase().includes(normalizedQuery) ||
-          record.procedureCode?.toLowerCase().includes(normalizedQuery)
-      )
+      const scoredResults = pricingRecords
+        .map(record => ({
+          record,
+          match: scoreSearchMatch(query, record)
+        }))
+        .filter(({ match }) => match !== null)
+        .sort((a, b) => (b.match?.score || 0) - (a.match?.score || 0))
+        .map(({ record }) => record)
       
-      setSearchResults(results)
+      setSearchResults(scoredResults)
       setIsSearching(false)
       
-      if (results.length === 0) {
+      if (scoredResults.length === 0) {
         toast.info('No results found for your search')
       }
     }, 300)
