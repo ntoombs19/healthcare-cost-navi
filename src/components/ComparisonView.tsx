@@ -153,7 +153,7 @@ export function ComparisonView({
                       {formatCurrency(item.price)}
                     </p>
                     {isLowest && items.length > 1 && (
-                      <Badge className="bg-accent text-accent-foreground">
+                      <Badge className="bg-accent text-white">
                         Lowest
                       </Badge>
                     )}
