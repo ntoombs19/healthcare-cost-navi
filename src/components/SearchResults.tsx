@@ -79,10 +79,18 @@ export function SearchResults({
         if (sourceType !== sourceFilter) return false
       }
       
-      if (locationFilter !== 'all' && patientLocation) {
-        if (locationFilter === 'same-city' && record.distance !== 0) return false
-        if (locationFilter === 'in-state' && (record.distance === undefined || record.distance >= 500)) return false
-        if (locationFilter === 'nearby' && (record.distance === undefined || record.distance >= 100)) return false
+      if (locationFilter !== 'all') {
+        if (locationFilter === 'telehealth') {
+          if (!record.location?.toLowerCase().includes('telehealth') && 
+              !record.location?.toLowerCase().includes('virtual') &&
+              !record.location?.toLowerCase().includes('online')) {
+            return false
+          }
+        } else if (patientLocation) {
+          if (locationFilter === 'same-city' && record.distance !== 0) return false
+          if (locationFilter === 'in-state' && (record.distance === undefined || record.distance >= 500)) return false
+          if (locationFilter === 'nearby' && (record.distance === undefined || record.distance >= 100)) return false
+        }
       }
       
       return true
@@ -134,21 +142,24 @@ export function SearchResults({
             </SelectContent>
           </Select>
         </div>
-        {patientLocation && (
-          <div className="flex-1">
-            <Select value={locationFilter} onValueChange={setLocationFilter}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by location" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Locations</SelectItem>
-                <SelectItem value="same-city">Same City</SelectItem>
-                <SelectItem value="in-state">In-State</SelectItem>
-                <SelectItem value="nearby">Nearby (Under 100 mi)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        <div className="flex-1">
+          <Select value={locationFilter} onValueChange={setLocationFilter}>
+            <SelectTrigger>
+              <SelectValue placeholder="Filter by location" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Locations</SelectItem>
+              <SelectItem value="telehealth">Telehealth Only</SelectItem>
+              {patientLocation && (
+                <>
+                  <SelectItem value="same-city">Same City</SelectItem>
+                  <SelectItem value="in-state">In-State</SelectItem>
+                  <SelectItem value="nearby">Nearby (Under 100 mi)</SelectItem>
+                </>
+              )}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex-1">
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
             <SelectTrigger>

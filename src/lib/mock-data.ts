@@ -14,6 +14,14 @@ export function generate417MockData(): PricingRecord[] {
     'Ozark Medical Center'
   ]
 
+  const telehealthProviders = [
+    'Mercy Virtual Care',
+    'CoxHealth Telehealth Services',
+    'Teladoc Health',
+    'Amwell Virtual Visits',
+    'MDLIVE Online Care'
+  ]
+
   const procedures = [
     { name: 'MRI - Brain', cpt: '70553', basePrice: 2800, variance: 0.35 },
     { name: 'MRI - Knee', cpt: '73721', basePrice: 1950, variance: 0.30 },
@@ -135,6 +143,65 @@ export function generate417MockData(): PricingRecord[] {
         cashPrice: cashPrice,
         location: providerLocation,
         description: `${procedure.name} at ${provider}`
+      })
+    })
+  })
+
+  const telehealthProcedures = [
+    { name: 'Office Visit - New Patient', cpt: '99203', basePrice: 160, variance: 0.20 },
+    { name: 'Office Visit - Established', cpt: '99213', basePrice: 100, variance: 0.18 },
+    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 220, variance: 0.20 },
+    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 150, variance: 0.18 },
+    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 300, variance: 0.22 },
+    { name: 'Medication Management', cpt: '99214', basePrice: 180, variance: 0.20 },
+    { name: 'Nutrition Counseling', cpt: '97802', basePrice: 130, variance: 0.18 },
+    { name: 'Diabetes Education', cpt: '98960', basePrice: 140, variance: 0.20 },
+    { name: 'Chronic Care Management', cpt: '99490', basePrice: 85, variance: 0.15 },
+    { name: 'Dermatology Consultation', cpt: '99202', basePrice: 160, variance: 0.20 },
+    { name: 'Physical Therapy - Virtual', cpt: '97110', basePrice: 130, variance: 0.22 }
+  ]
+
+  telehealthProviders.forEach(provider => {
+    telehealthProcedures.forEach(procedure => {
+      const varianceFactor = 1 + (Math.random() - 0.5) * procedure.variance
+      const negotiatedRate = Math.round(procedure.basePrice * varianceFactor)
+      
+      const cashVariance = 0.85 + Math.random() * 0.3
+      const cashPrice = Math.round(procedure.basePrice * cashVariance)
+
+      insurancePlans.forEach(plan => {
+        const shouldIncludePlan = Math.random() > 0.5
+        if (!shouldIncludePlan) return
+
+        const planVariance = 0.9 + Math.random() * 0.2
+        const planRate = Math.round(negotiatedRate * planVariance)
+
+        records.push({
+          id: crypto.randomUUID(),
+          sourceId: 'mock-417-data',
+          providerName: provider,
+          procedureName: procedure.name,
+          procedureCode: procedure.cpt,
+          cptCode: procedure.cpt,
+          negotiatedRate: planRate,
+          cashPrice: cashPrice,
+          insurancePlan: plan,
+          location: 'Telehealth - Virtual Visit',
+          description: `${procedure.name} via telehealth with ${provider}`
+        })
+      })
+
+      records.push({
+        id: crypto.randomUUID(),
+        sourceId: 'mock-417-data',
+        providerName: provider,
+        procedureName: procedure.name,
+        procedureCode: procedure.cpt,
+        cptCode: procedure.cpt,
+        negotiatedRate: negotiatedRate,
+        cashPrice: cashPrice,
+        location: 'Telehealth - Virtual Visit',
+        description: `${procedure.name} via telehealth with ${provider}`
       })
     })
   })
@@ -425,6 +492,74 @@ function generateRegionalMockData(
         cashPrice: cashPrice,
         location: providerLocation,
         description: `${procedure.name} at ${provider}`
+      })
+    })
+  })
+
+  const telehealthProviders = [
+    'Teladoc Health',
+    'Amwell Virtual Visits',
+    'MDLIVE Online Care',
+    'Doctor on Demand',
+    'PlushCare Telehealth'
+  ]
+
+  const telehealthProcedures = [
+    { name: 'Office Visit - New Patient', cpt: '99203', basePrice: 160, variance: 0.20 },
+    { name: 'Office Visit - Established', cpt: '99213', basePrice: 100, variance: 0.18 },
+    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 220, variance: 0.20 },
+    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 150, variance: 0.18 },
+    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 300, variance: 0.22 },
+    { name: 'Medication Management', cpt: '99214', basePrice: 180, variance: 0.20 },
+    { name: 'Nutrition Counseling', cpt: '97802', basePrice: 130, variance: 0.18 },
+    { name: 'Diabetes Education', cpt: '98960', basePrice: 140, variance: 0.20 },
+    { name: 'Chronic Care Management', cpt: '99490', basePrice: 85, variance: 0.15 },
+    { name: 'Dermatology Consultation', cpt: '99202', basePrice: 160, variance: 0.20 },
+    { name: 'Physical Therapy - Virtual', cpt: '97110', basePrice: 130, variance: 0.22 }
+  ]
+
+  telehealthProviders.forEach(provider => {
+    telehealthProcedures.forEach(procedure => {
+      const adjustedBasePrice = Math.round(procedure.basePrice * pricingMultiplier)
+      const varianceFactor = 1 + (Math.random() - 0.5) * procedure.variance
+      const negotiatedRate = Math.round(adjustedBasePrice * varianceFactor)
+      
+      const cashVariance = 0.85 + Math.random() * 0.3
+      const cashPrice = Math.round(adjustedBasePrice * cashVariance)
+
+      insurancePlans.forEach(plan => {
+        const shouldIncludePlan = Math.random() > 0.5
+        if (!shouldIncludePlan) return
+
+        const planVariance = 0.9 + Math.random() * 0.2
+        const planRate = Math.round(negotiatedRate * planVariance)
+
+        records.push({
+          id: crypto.randomUUID(),
+          sourceId: sourceId,
+          providerName: provider,
+          procedureName: procedure.name,
+          procedureCode: procedure.cpt,
+          cptCode: procedure.cpt,
+          negotiatedRate: planRate,
+          cashPrice: cashPrice,
+          insurancePlan: plan,
+          location: 'Telehealth - Virtual Visit',
+          description: `${procedure.name} via telehealth with ${provider}`
+        })
+      })
+
+      records.push({
+        id: crypto.randomUUID(),
+        sourceId: sourceId,
+        providerName: provider,
+        procedureName: procedure.name,
+        procedureCode: procedure.cpt,
+        cptCode: procedure.cpt,
+        negotiatedRate: negotiatedRate,
+        cashPrice: cashPrice,
+        location: 'Telehealth - Virtual Visit',
+        description: `${procedure.name} via telehealth with ${provider}`
       })
     })
   })
