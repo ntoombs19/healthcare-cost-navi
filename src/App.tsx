@@ -1,6 +1,6 @@
 import { useKV } from '@github/spark/hooks'
 import { useEffect } from 'react'
-import { Database, SignOut } from '@phosphor-icons/react'
+import { Sailboat, SignOut } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { HealthcareWorkerPortal } from '@/components/HealthcareWorkerPortal'
 import { PatientExperience } from '@/components/PatientExperience'
@@ -76,11 +76,11 @@ function App() {
         <div className="container mx-auto flex h-16 items-center justify-between px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary">
-              <Database size={24} className="text-primary-foreground" weight="bold" />
+              <Sailboat size={24} className="text-primary-foreground" weight="bold" />
             </div>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">HealthCost Navigator</h1>
-              <p className="text-xs text-muted-foreground">Transparent Healthcare Pricing</p>
+              <p className="text-xs text-muted-foreground">Making Waves with Healthcare Pricing</p>
             </div>
           </div>
 
