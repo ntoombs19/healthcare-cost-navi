@@ -165,6 +165,7 @@ export function PatientExperience({
 
   const handleRemoveFromComparison = (id: string) => {
     setComparisonItems(current => current.filter(item => item.id !== id))
+    toast.success('Removed from comparison')
   }
 
   const handleGetAIComparison = async () => {
@@ -248,6 +249,8 @@ export function PatientExperience({
             onSearch={handleSearch}
             onExplain={handleExplain}
             onAddToComparison={handleAddToComparison}
+            onRemoveFromComparison={handleRemoveFromComparison}
+            comparisonItems={comparisonItems}
             patientLocation={patientLocation || null}
             loadingExplainId={loadingExplainId}
           />

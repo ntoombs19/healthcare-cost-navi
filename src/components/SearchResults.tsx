@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MagnifyingGlass, Sparkle, MapPin, Plus, NavigationArrow, CircleNotch } from '@phosphor-icons/react'
+import { MagnifyingGlass, Sparkle, MapPin, Plus, NavigationArrow, CircleNotch, Check } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { PricingRecord, DataSourceType, PatientLocation } from '@/lib/types'
+import type { PricingRecord, DataSourceType, PatientLocation, ComparisonItem } from '@/lib/types'
 import { formatCurrency } from '@/lib/data-parser'
 import { calculateDistance, formatDistance } from '@/lib/location-utils'
 
@@ -22,6 +22,8 @@ interface SearchResultsProps {
   onSearch: (query: string) => void
   onExplain: (record: PricingRecord) => void
   onAddToComparison: (record: PricingRecord) => void
+  onRemoveFromComparison?: (id: string) => void
+  comparisonItems?: ComparisonItem[]
   patientLocation: PatientLocation | null
   loadingExplainId?: string | null
 }
@@ -32,6 +34,8 @@ export function SearchResults({
   onSearch,
   onExplain,
   onAddToComparison,
+  onRemoveFromComparison,
+  comparisonItems = [],
   patientLocation,
   loadingExplainId,
 }: SearchResultsProps) {
@@ -185,6 +189,7 @@ export function SearchResults({
           {filteredRecords.map((record) => {
             const price = record.negotiatedRate || record.cashPrice
             const sourceType = getSourceLabel(record.sourceId)
+            const isInComparison = comparisonItems.some(item => item.id === record.id)
             
             return (
               <Card
@@ -261,12 +266,27 @@ export function SearchResults({
                         Explain
                       </Button>
                       <Button
-                        variant="outline"
+                        variant={isInComparison ? 'default' : 'outline'}
                         size="sm"
-                        onClick={() => onAddToComparison(record)}
+                        onClick={() => {
+                          if (isInComparison && onRemoveFromComparison) {
+                            onRemoveFromComparison(record.id)
+                          } else {
+                            onAddToComparison(record)
+                          }
+                        }}
                       >
-                        <Plus size={16} className="mr-1" />
-                        Compare
+                        {isInComparison ? (
+                          <>
+                            <Check size={16} className="mr-1" weight="bold" />
+                            Comparing
+                          </>
+                        ) : (
+                          <>
+                            <Plus size={16} className="mr-1" />
+                            Compare
+                          </>
+                        )}
                       </Button>
                     </div>
                   </div>
