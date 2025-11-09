@@ -104,20 +104,12 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Card>
           <CardContent className="pt-6">
             <div className="text-sm text-muted-foreground">Total Sources</div>
             <div className="text-3xl font-semibold tabular-nums mt-1">
               {sources.length}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="text-sm text-muted-foreground">Active Sources</div>
-            <div className="text-3xl font-semibold tabular-nums mt-1 text-green-600">
-              {activeSources}
             </div>
           </CardContent>
         </Card>
@@ -160,7 +152,6 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
                     </div>
                   ) : (
                     <CardTitle className="text-lg flex items-center gap-2">
-                      {getStatusIcon(source.status)}
                       <span className="truncate">{source.name}</span>
                       {onUpdateName && (
                         <Button
@@ -196,7 +187,6 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
                   <Badge className={getTypeColor(source.type)}>
                     {source.type.replace('-', ' ')}
                   </Badge>
-                  {getStatusBadge(source.status)}
                   <Badge variant="outline">{source.recordCount.toLocaleString()} records</Badge>
                 </div>
 
@@ -204,10 +194,6 @@ export function DataSourcesList({ sources, onDelete, onUpdateName }: DataSources
                   <div>
                     <span className="text-muted-foreground">Imported: </span>
                     <span className="font-medium">{formatDate(source.uploadDate)}</span>
-                  </div>
-                  <div>
-                    <span className="text-muted-foreground">Status: </span>
-                    <span className="font-medium capitalize">{source.status}</span>
                   </div>
                 </div>
 
