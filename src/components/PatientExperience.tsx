@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { useKV } from '@github/spark/hooks'
 import { MagnifyingGlass, ArrowsLeftRight, ChatCircle, ShieldCheck } from '@phosphor-icons/react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -33,6 +33,7 @@ export function PatientExperience({
   const [patientLocation, setPatientLocation] = useKV<PatientLocation | null>('patient-location', null)
   const [locationCollapsed, setLocationCollapsed] = useKV<boolean>('location-collapsed', false)
   const [searchResults, setSearchResults] = useState<PricingRecord[]>([])
+  const [searchQuery, setSearchQuery] = useState<string>('')
   const [isSearching, setIsSearching] = useState(false)
   const [aiComparison, setAiComparison] = useState<string>()
   const [activeTab, setActiveTab] = useState('search')
@@ -42,6 +43,8 @@ export function PatientExperience({
   const [isChatLoading, setIsChatLoading] = useState(false)
 
   const handleSearch = useCallback((query: string) => {
+    setSearchQuery(query)
+    
     if (!query.trim()) {
       setSearchResults([])
       return
@@ -67,6 +70,12 @@ export function PatientExperience({
       }
     }, 300)
   }, [pricingRecords])
+
+  useEffect(() => {
+    if (searchQuery) {
+      handleSearch(searchQuery)
+    }
+  }, [patientLocation, handleSearch, searchQuery])
 
   const handleExplain = async (record: PricingRecord) => {
     setLoadingExplainId(record.id)
