@@ -158,12 +158,19 @@ ${dataJson}
 
 Write your response like you're talking to a friend who asked for advice. Use everyday language and avoid medical jargon.
 
-Format your response with bullet points that cover:
-• Which option costs the least (and how much you could save)
-• Why the prices might be different
-• Anything else they should think about when deciding
+Structure your response with clear headings and proper hierarchy (like in Word):
+- Use **bold text** for main section headings (e.g., **Best Value Option**, **Price Differences**, **Things to Consider**)
+- Under each heading, write 1-2 short sentences in normal paragraph form
+- Only use bullet points sparingly when listing 2-3 specific items that truly need a list format
+- Avoid starting every sentence or section with bullet points or asterisks
+- Follow standard document hierarchy: headings should be bold but NOT bulleted
 
-Keep it conversational and helpful - no long paragraphs. Use bullet points to make it easy to scan.`
+Cover these key points:
+1. Which option costs the least and how much they could save
+2. Why the prices might be different between providers
+3. Other important factors to consider when deciding
+
+Keep it conversational and easy to read. Write in short, friendly sentences that flow naturally.`
 
   return await window.spark.llm(prompt, 'gpt-4o-mini')
 }
