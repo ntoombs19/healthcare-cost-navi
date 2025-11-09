@@ -28,6 +28,7 @@ export function PatientExperience({
   setComparisonItems,
 }: PatientExperienceProps) {
   const [patientLocation, setPatientLocation] = useKV<PatientLocation | null>('patient-location', null)
+  const [locationCollapsed, setLocationCollapsed] = useKV<boolean>('location-collapsed', false)
   const [searchResults, setSearchResults] = useState<PricingRecord[]>([])
   const [isSearching, setIsSearching] = useState(false)
   const [aiComparison, setAiComparison] = useState<string>()
@@ -142,17 +143,31 @@ export function PatientExperience({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h2 className="text-2xl font-semibold">Patient Experience</h2>
-        <p className="text-sm text-muted-foreground">
-          Find transparent costs, compare options, and understand your healthcare expenses
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1">
+          <h2 className="text-2xl font-semibold">Patient Experience</h2>
+          <p className="text-sm text-muted-foreground">
+            Find transparent costs, compare options, and understand your healthcare expenses
+          </p>
+        </div>
+        {locationCollapsed && patientLocation && (
+          <LocationInput 
+            location={patientLocation} 
+            onLocationChange={setPatientLocation}
+            collapsed={locationCollapsed}
+            onToggleCollapse={setLocationCollapsed}
+          />
+        )}
       </div>
 
-      <LocationInput 
-        location={patientLocation || null} 
-        onLocationChange={setPatientLocation}
-      />
+      {!locationCollapsed && (
+        <LocationInput 
+          location={patientLocation || null} 
+          onLocationChange={setPatientLocation}
+          collapsed={false}
+          onToggleCollapse={setLocationCollapsed}
+        />
+      )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-grid">

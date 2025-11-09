@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MapPin, X } from '@phosphor-icons/react'
+import { MapPin, X, PencilSimple } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card } from '@/components/ui/card'
@@ -11,9 +11,16 @@ import { toast } from 'sonner'
 interface LocationInputProps {
   location: PatientLocation | null
   onLocationChange: (location: PatientLocation | null) => void
+  collapsed?: boolean
+  onToggleCollapse?: (collapsed: boolean) => void
 }
 
-export function LocationInput({ location, onLocationChange }: LocationInputProps) {
+export function LocationInput({ 
+  location, 
+  onLocationChange, 
+  collapsed = false,
+  onToggleCollapse
+}: LocationInputProps) {
   const [inputValue, setInputValue] = useState('')
   const [showInput, setShowInput] = useState(false)
 
@@ -34,7 +41,27 @@ export function LocationInput({ location, onLocationChange }: LocationInputProps
   const handleRemove = () => {
     onLocationChange(null)
     setInputValue('')
+    onToggleCollapse?.(false)
     toast.info('Location removed')
+  }
+
+  const handleCollapse = () => {
+    onToggleCollapse?.(true)
+    toast.info('Location saved - click to edit anytime')
+  }
+
+  if (collapsed && location) {
+    return (
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => onToggleCollapse?.(false)}
+        className="h-auto py-1.5 px-3 gap-2"
+      >
+        <MapPin size={16} className="text-accent" weight="fill" />
+        <span className="text-sm">{location.displayName}</span>
+      </Button>
+    )
   }
 
   if (location && !showInput) {
@@ -54,13 +81,15 @@ export function LocationInput({ location, onLocationChange }: LocationInputProps
               size="sm"
               onClick={() => setShowInput(true)}
             >
+              <PencilSimple size={16} className="mr-1.5" />
               Change
             </Button>
             <Button
               variant="ghost"
               size="icon"
               className="h-8 w-8"
-              onClick={handleRemove}
+              onClick={handleCollapse}
+              title="Collapse location"
             >
               <X size={16} />
             </Button>
