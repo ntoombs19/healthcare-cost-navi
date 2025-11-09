@@ -3,6 +3,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { ChatCircle, CircleNotch, PaperPlaneRight } from '@phosphor-icons/react'
+import { MarkdownContent } from '@/components/MarkdownContent'
 import type { ChatMessage } from '@/lib/types'
 
 interface ChatFlyoutProps {
@@ -73,9 +74,13 @@ export function ChatFlyout({
                       : 'bg-card border'
                   }`}
                 >
-                  <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                    {message.content}
-                  </p>
+                  {message.role === 'user' ? (
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed">
+                      {message.content}
+                    </p>
+                  ) : (
+                    <MarkdownContent content={message.content} className="text-sm" />
+                  )}
                   {message.citations && message.citations.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-3 pt-3 border-t border-border/50">
                       {message.citations.map((citation, idx) => (
