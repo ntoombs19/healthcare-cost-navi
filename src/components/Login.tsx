@@ -105,11 +105,6 @@ export function Login({ onLogin }: LoginProps) {
                   <Button type="submit" className="w-full">
                     Sign In
                   </Button>
-                  <div className="mt-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-                    <p className="font-medium text-foreground mb-1">Test Account:</p>
-                    <p>Email: johndoe@test.com</p>
-                    <p>Password: password123</p>
-                  </div>
                 </form>
               </CardContent>
             </Card>
@@ -150,11 +145,6 @@ export function Login({ onLogin }: LoginProps) {
                   <Button type="submit" className="w-full">
                     Sign In
                   </Button>
-                  <div className="mt-4 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
-                    <p className="font-medium text-foreground mb-1">Test Account:</p>
-                    <p>Email: janedoe@test.com</p>
-                    <p>Password: password123</p>
-                  </div>
                 </form>
               </CardContent>
             </Card>
