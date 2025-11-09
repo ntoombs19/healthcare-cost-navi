@@ -2,10 +2,27 @@ import { useKV } from '@github/spark/hooks'
 import { Database, Users, User, Sparkle } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { HealthcareWorkerPortal } from '@/components/HealthcareWorkerPortal'
 import { PatientExperience } from '@/components/PatientExperience'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, UserRole } from '@/lib/types'
-import { generate417MockData, getMockDataSource } from '@/lib/mock-data'
+import { 
+  generate417MockData, 
+  getMockDataSource,
+  generate816MockData,
+  get816MockDataSource,
+  generate573MockData,
+  get573MockDataSource,
+  generate479MockData,
+  get479MockDataSource,
+  generate918MockData,
+  get918MockDataSource
+} from '@/lib/mock-data'
 import { toast } from 'sonner'
 
 function App() {
@@ -15,9 +32,39 @@ function App() {
   const [chatMessages, setChatMessages] = useKV<ChatMessage[]>('health-chat-history', [])
   const [comparisonItems, setComparisonItems] = useKV<ComparisonItem[]>('health-comparison-items', [])
 
-  const handleLoadMockData = () => {
-    const mockRecords = generate417MockData()
-    const mockSource = getMockDataSource()
+  const handleLoadMockData = (
+    region: '417' | '816' | '573' | '479' | '918'
+  ) => {
+    let mockRecords: PricingRecord[]
+    let mockSource: DataSource
+    let regionName: string
+
+    switch (region) {
+      case '816':
+        mockRecords = generate816MockData()
+        mockSource = get816MockDataSource()
+        regionName = 'Kansas City (816 area)'
+        break
+      case '573':
+        mockRecords = generate573MockData()
+        mockSource = get573MockDataSource()
+        regionName = 'Central Missouri (573 area)'
+        break
+      case '479':
+        mockRecords = generate479MockData()
+        mockSource = get479MockDataSource()
+        regionName = 'Northwest Arkansas (479 area)'
+        break
+      case '918':
+        mockRecords = generate918MockData()
+        mockSource = get918MockDataSource()
+        regionName = 'Tulsa (918 area)'
+        break
+      default:
+        mockRecords = generate417MockData()
+        mockSource = getMockDataSource()
+        regionName = 'Springfield, MO (417 area)'
+    }
     
     mockSource.recordCount = mockRecords.length
     
@@ -25,7 +72,7 @@ function App() {
       const sources = current || []
       const exists = sources.some(source => source.id === mockSource.id)
       if (exists) {
-        toast.warning('Mock data already loaded')
+        toast.warning(`${regionName} data already loaded`)
         return sources
       }
       return [...sources, mockSource]
@@ -37,7 +84,7 @@ function App() {
       return [...filtered, ...mockRecords]
     })
     
-    toast.success(`Loaded ${mockRecords.length} pricing records from Springfield, MO (417 area)`)
+    toast.success(`Loaded ${mockRecords.length} pricing records from ${regionName}`)
   }
 
   return (
@@ -110,10 +157,46 @@ function App() {
                   Switch to Healthcare Worker
                 </Button>
               )}
-              <Button variant="default" onClick={handleLoadMockData}>
-                <Sparkle size={18} className="mr-2" weight="fill" />
-                Load Sample Data (417 Area)
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="default">
+                    <Sparkle size={18} className="mr-2" weight="fill" />
+                    Load Sample Data
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-64">
+                  <DropdownMenuItem onClick={() => handleLoadMockData('417')}>
+                    <div className="flex flex-col items-start">
+                      <div className="font-medium">Springfield, MO (417)</div>
+                      <div className="text-xs text-muted-foreground">Southwest Missouri</div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLoadMockData('816')}>
+                    <div className="flex flex-col items-start">
+                      <div className="font-medium">Kansas City (816)</div>
+                      <div className="text-xs text-muted-foreground">Western Missouri</div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLoadMockData('573')}>
+                    <div className="flex flex-col items-start">
+                      <div className="font-medium">Columbia (573)</div>
+                      <div className="text-xs text-muted-foreground">Central Missouri</div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLoadMockData('479')}>
+                    <div className="flex flex-col items-start">
+                      <div className="font-medium">Fayetteville (479)</div>
+                      <div className="text-xs text-muted-foreground">Northwest Arkansas</div>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleLoadMockData('918')}>
+                    <div className="flex flex-col items-start">
+                      <div className="font-medium">Tulsa (918)</div>
+                      <div className="text-xs text-muted-foreground">Northeast Oklahoma</div>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </Card>
         )}
