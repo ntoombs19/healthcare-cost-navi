@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { UploadSimple, Image as ImageIcon, Scan, Check, X, Sparkle } from '@phosphor-icons/react'
+import { UploadSimple, Image as ImageIcon, Scan, Check, X, Sparkle, Camera } from '@phosphor-icons/react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -18,7 +18,11 @@ export function InsuranceCardUpload({ onExtractedData, open, onOpenChange }: Ins
   const [progress, setProgress] = useState(0)
   const [uploadedImage, setUploadedImage] = useState<string | null>(null)
   const [extractedData, setExtractedData] = useState<Partial<HealthPlan> | null>(null)
+  const [isCameraActive, setIsCameraActive] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const cameraInputRef = useRef<HTMLInputElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const streamRef = useRef<MediaStream | null>(null)
 
   const mockOCRExtraction = (imageName: string): Partial<HealthPlan> => {
     const carriers = [
@@ -143,14 +147,89 @@ export function InsuranceCardUpload({ onExtractedData, open, onOpenChange }: Ins
   }
 
   const handleClose = () => {
+    stopCamera()
     setUploadedImage(null)
     setExtractedData(null)
     setProgress(0)
     setIsProcessing(false)
+    setIsCameraActive(false)
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
+    if (cameraInputRef.current) {
+      cameraInputRef.current.value = ''
+    }
     onOpenChange(false)
+  }
+
+  const handleCameraCapture = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { 
+          facingMode: 'environment',
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        } 
+      })
+      
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream
+        streamRef.current = stream
+        setIsCameraActive(true)
+        toast.info('Camera ready - position your insurance card')
+      }
+    } catch (error) {
+      console.error('Camera access error:', error)
+      toast.error('Unable to access camera. Please use file upload instead.')
+      cameraInputRef.current?.click()
+    }
+  }
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop())
+      streamRef.current = null
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null
+    }
+    setIsCameraActive(false)
+  }
+
+  const capturePhoto = () => {
+    if (!videoRef.current) return
+
+    const canvas = document.createElement('canvas')
+    canvas.width = videoRef.current.videoWidth
+    canvas.height = videoRef.current.videoHeight
+    const ctx = canvas.getContext('2d')
+    
+    if (ctx) {
+      ctx.drawImage(videoRef.current, 0, 0)
+      const imageDataUrl = canvas.toDataURL('image/jpeg', 0.9)
+      setUploadedImage(imageDataUrl)
+      stopCamera()
+      processImage('camera-capture.jpg')
+      toast.success('Photo captured!')
+    }
+  }
+
+  const handleCameraFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please capture an image')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = async (e) => {
+      const imageDataUrl = e.target?.result as string
+      setUploadedImage(imageDataUrl)
+      await processImage(file.name)
+    }
+    reader.readAsDataURL(file)
   }
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -187,34 +266,102 @@ export function InsuranceCardUpload({ onExtractedData, open, onOpenChange }: Ins
         </DialogHeader>
 
         <div className="space-y-6">
-          {!uploadedImage ? (
-            <Card 
-              className="border-2 border-dashed cursor-pointer hover:border-primary/50 transition-colors"
-              onDragOver={handleDragOver}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <CardContent className="flex flex-col items-center justify-center py-12 px-6 text-center">
-                <div className="rounded-full bg-primary/10 p-4 mb-4">
-                  <UploadSimple size={32} className="text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold mb-2">Upload Insurance Card</h3>
-                <p className="text-sm text-muted-foreground mb-4 max-w-md">
-                  Drag and drop your insurance card image here, or click to browse
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Supports JPG, PNG, HEIC (max 10MB)
-                </p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                  id="insurance-card-upload"
-                />
-              </CardContent>
-            </Card>
+          {isCameraActive ? (
+            <div className="space-y-4">
+              <Card className="overflow-hidden">
+                <CardContent className="p-0">
+                  <div className="relative bg-black">
+                    <video
+                      ref={videoRef}
+                      autoPlay
+                      playsInline
+                      className="w-full h-auto max-h-[60vh] object-contain"
+                    />
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute inset-4 border-2 border-primary/50 rounded-lg"></div>
+                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/80 text-center px-4">
+                        <p className="text-sm font-medium bg-black/50 px-3 py-2 rounded-lg backdrop-blur-sm">
+                          Position your insurance card within the frame
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <div className="flex gap-3 justify-center">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    stopCamera()
+                  }}
+                >
+                  <X size={18} className="mr-2" />
+                  Cancel
+                </Button>
+                <Button
+                  onClick={capturePhoto}
+                  className="gap-2"
+                >
+                  <Camera size={18} />
+                  Capture Photo
+                </Button>
+              </div>
+            </div>
+          ) : !uploadedImage ? (
+            <>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Card 
+                  className="border-2 border-dashed cursor-pointer hover:border-primary/50 transition-colors"
+                  onClick={handleCameraCapture}
+                >
+                  <CardContent className="flex flex-col items-center justify-center py-8 px-4 text-center">
+                    <div className="rounded-full bg-primary/10 p-3 mb-3">
+                      <Camera size={28} className="text-primary" />
+                    </div>
+                    <h3 className="text-base font-semibold mb-1">Take Photo</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Use your camera
+                    </p>
+                    <input
+                      ref={cameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleCameraFileSelect}
+                      className="hidden"
+                    />
+                  </CardContent>
+                </Card>
+
+                <Card 
+                  className="border-2 border-dashed cursor-pointer hover:border-primary/50 transition-colors"
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <CardContent className="flex flex-col items-center justify-center py-8 px-4 text-center">
+                    <div className="rounded-full bg-primary/10 p-3 mb-3">
+                      <UploadSimple size={28} className="text-primary" />
+                    </div>
+                    <h3 className="text-base font-semibold mb-1">Upload File</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Browse or drag & drop
+                    </p>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                      id="insurance-card-upload"
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+              <p className="text-xs text-center text-muted-foreground">
+                Supports JPG, PNG, HEIC (max 10MB)
+              </p>
+            </>
           ) : (
             <div className="space-y-4">
               <Card>
