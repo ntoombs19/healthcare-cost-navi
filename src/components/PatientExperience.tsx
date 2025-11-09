@@ -8,7 +8,7 @@ import { ComparisonView } from '@/components/ComparisonView'
 import { LocationInput } from '@/components/LocationInput'
 import { ChatFlyout } from '@/components/ChatFlyout'
 import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation } from '@/lib/types'
-import { explainCostBreakdown, compareProviders } from '@/lib/ai-utils'
+import { explainCostBreakdown, compareProviders, queryAIAssistant } from '@/lib/ai-utils'
 import { calculateDistance } from '@/lib/location-utils'
 
 interface PatientExperienceProps {
@@ -37,8 +37,8 @@ export function PatientExperience({
   const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null)
   const [isLoadingComparison, setIsLoadingComparison] = useState(false)
   const [chatFlyoutOpen, setChatFlyoutOpen] = useState(false)
-  const [currentUserMessage, setCurrentUserMessage] = useState<ChatMessage | undefined>()
-  const [currentAssistantMessage, setCurrentAssistantMessage] = useState<ChatMessage | undefined>()
+  const [activeChatMessages, setActiveChatMessages] = useState<ChatMessage[]>([])
+  const [isChatLoading, setIsChatLoading] = useState(false)
 
   const handleSearch = useCallback((query: string) => {
     if (!query.trim()) {
@@ -77,9 +77,10 @@ export function PatientExperience({
       timestamp: new Date().toISOString(),
     }
 
-    setCurrentUserMessage(userMessage)
-    setCurrentAssistantMessage(undefined)
+    const newMessages = [...activeChatMessages, userMessage]
+    setActiveChatMessages(newMessages)
     setChatFlyoutOpen(true)
+    setIsChatLoading(true)
 
     try {
       const explanation = await explainCostBreakdown(record)
@@ -92,13 +93,53 @@ export function PatientExperience({
         citations: [`${record.providerName} - ${record.procedureName}`],
       }
 
-      setCurrentAssistantMessage(assistantMessage)
+      const updatedMessages = [...newMessages, assistantMessage]
+      setActiveChatMessages(updatedMessages)
       setChatMessages(current => [...current, userMessage, assistantMessage])
     } catch (error) {
       toast.error('Failed to generate explanation')
-      setChatFlyoutOpen(false)
+      setActiveChatMessages(activeChatMessages)
     } finally {
       setLoadingExplainId(null)
+      setIsChatLoading(false)
+    }
+  }
+
+  const handleSendMessage = async (content: string) => {
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content,
+      timestamp: new Date().toISOString(),
+    }
+
+    const newMessages = [...activeChatMessages, userMessage]
+    setActiveChatMessages(newMessages)
+    setIsChatLoading(true)
+
+    try {
+      const { response, citations } = await queryAIAssistant(
+        content,
+        pricingRecords,
+        newMessages
+      )
+      
+      const assistantMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: response,
+        timestamp: new Date().toISOString(),
+        citations: citations.length > 0 ? citations : undefined,
+      }
+
+      const updatedMessages = [...newMessages, assistantMessage]
+      setActiveChatMessages(updatedMessages)
+      setChatMessages(current => [...current, userMessage, assistantMessage])
+    } catch (error) {
+      toast.error('Failed to get response')
+      setActiveChatMessages(newMessages.slice(0, -1))
+    } finally {
+      setIsChatLoading(false)
     }
   }
 
@@ -283,10 +324,15 @@ export function PatientExperience({
 
       <ChatFlyout
         open={chatFlyoutOpen}
-        onOpenChange={setChatFlyoutOpen}
-        userMessage={currentUserMessage}
-        assistantMessage={currentAssistantMessage}
-        isLoading={loadingExplainId !== null}
+        onOpenChange={(open) => {
+          setChatFlyoutOpen(open)
+          if (!open) {
+            setActiveChatMessages([])
+          }
+        }}
+        messages={activeChatMessages}
+        onSendMessage={handleSendMessage}
+        isLoading={isChatLoading}
       />
     </div>
   )

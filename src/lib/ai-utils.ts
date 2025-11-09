@@ -12,7 +12,7 @@ export async function queryAIAssistant(
     .map(msg => `${msg.role}: ${msg.content}`)
     .join('\n')
 
-  const promptText = `You are a healthcare cost transparency assistant helping patients understand medical pricing.
+  const prompt = `You are a healthcare cost transparency assistant helping patients understand medical pricing.
 
 Available Data Context:
 ${contextSummary}
@@ -26,13 +26,15 @@ Instructions:
 - Provide clear, accurate answers about healthcare costs from the available data
 - When referencing specific prices, cite the provider and data source
 - If the data doesn't contain the answer, clearly state this and suggest what information would be needed
-- Explain medical billing terms in plain language
+- Explain medical billing terms in plain language (e.g., in-network vs out-of-network, deductibles, copays, coinsurance)
+- Answer insurance coverage questions based on general knowledge when specific data is unavailable
+- Explain what to expect at appointments when asked
 - Compare costs when multiple options exist
 - Be empathetic about healthcare cost concerns
 
 Provide a helpful, conversational response:`
 
-  const response = await window.spark.llm(promptText, 'gpt-4o')
+  const response = await window.spark.llm(prompt, 'gpt-4o')
   
   const citations = extractCitations(response, pricingData)
   
@@ -98,14 +100,14 @@ export async function generateProcedureSuggestions(
   }
 
   try {
-    const promptText = `Given this partial medical procedure search: "${partialInput}"
+    const prompt = `Given this partial medical procedure search: "${partialInput}"
 
 Available procedures in our database:
 ${uniqueProcedures.slice(0, 50).join('\n')}
 
 Suggest the 5 most relevant procedure matches from the list above. Return ONLY the procedure names, one per line, with no additional text or explanation.`
 
-    const response = await window.spark.llm(promptText, 'gpt-4o-mini')
+    const response = await window.spark.llm(prompt, 'gpt-4o-mini')
     return response.split('\n').filter(s => s.trim()).slice(0, 5)
   } catch {
     return []
@@ -115,7 +117,7 @@ Suggest the 5 most relevant procedure matches from the list above. Return ONLY t
 export async function explainCostBreakdown(
   record: PricingRecord
 ): Promise<string> {
-  const promptText = `Explain this medical procedure cost in patient-friendly terms:
+  const prompt = `Explain this medical procedure cost in patient-friendly terms:
 
 Procedure: ${record.procedureName}
 Provider: ${record.providerName}
@@ -131,7 +133,7 @@ Provide a brief (2-3 sentences) explanation of:
 
 Be concise, empathetic, and avoid medical jargon.`
 
-  return await window.spark.llm(promptText, 'gpt-4o-mini')
+  return await window.spark.llm(prompt, 'gpt-4o-mini')
 }
 
 export async function compareProviders(
@@ -148,7 +150,7 @@ export async function compareProviders(
     plan: r.insurancePlan,
   }))
 
-  const promptText = `Compare these healthcare pricing options for a patient:
+  const prompt = `Compare these healthcare pricing options for a patient:
 
 ${JSON.stringify(comparisonData, null, 2)}
 
@@ -159,5 +161,5 @@ Provide a brief comparison highlighting:
 
 Keep the response concise (3-4 sentences) and patient-focused.`
 
-  return await window.spark.llm(promptText, 'gpt-4o-mini')
+  return await window.spark.llm(prompt, 'gpt-4o-mini')
 }
