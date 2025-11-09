@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MagnifyingGlass, Sparkle, MapPin, Plus, NavigationArrow } from '@phosphor-icons/react'
+import { MagnifyingGlass, Sparkle, MapPin, Plus, NavigationArrow, CircleNotch } from '@phosphor-icons/react'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,7 @@ interface SearchResultsProps {
   onExplain: (record: PricingRecord) => void
   onAddToComparison: (record: PricingRecord) => void
   patientLocation: PatientLocation | null
+  loadingExplainId?: string | null
 }
 
 export function SearchResults({
@@ -32,6 +33,7 @@ export function SearchResults({
   onExplain,
   onAddToComparison,
   patientLocation,
+  loadingExplainId,
 }: SearchResultsProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [sourceFilter, setSourceFilter] = useState<string>('all')
@@ -249,8 +251,13 @@ export function SearchResults({
                         variant="ghost"
                         size="sm"
                         onClick={() => onExplain(record)}
+                        disabled={loadingExplainId === record.id}
                       >
-                        <Sparkle size={16} className="mr-1" />
+                        {loadingExplainId === record.id ? (
+                          <CircleNotch size={16} className="mr-1 animate-spin" />
+                        ) : (
+                          <Sparkle size={16} className="mr-1" />
+                        )}
                         Explain
                       </Button>
                       <Button

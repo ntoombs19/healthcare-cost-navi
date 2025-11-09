@@ -33,6 +33,8 @@ export function PatientExperience({
   const [isSearching, setIsSearching] = useState(false)
   const [aiComparison, setAiComparison] = useState<string>()
   const [activeTab, setActiveTab] = useState('search')
+  const [loadingExplainId, setLoadingExplainId] = useState<string | null>(null)
+  const [isLoadingComparison, setIsLoadingComparison] = useState(false)
 
   const handleSearch = useCallback((query: string) => {
     if (!query.trim()) {
@@ -62,6 +64,7 @@ export function PatientExperience({
   }, [pricingRecords])
 
   const handleExplain = async (record: PricingRecord) => {
+    setLoadingExplainId(record.id)
     try {
       const explanation = await explainCostBreakdown(record)
       
@@ -84,6 +87,8 @@ export function PatientExperience({
       toast.success('Explanation generated - check Financial Wellness Tools')
     } catch (error) {
       toast.error('Failed to generate explanation')
+    } finally {
+      setLoadingExplainId(null)
     }
   }
 
@@ -123,6 +128,7 @@ export function PatientExperience({
       return
     }
 
+    setIsLoadingComparison(true)
     try {
       const records = comparisonItems.map(item => ({
         id: item.id,
@@ -138,6 +144,8 @@ export function PatientExperience({
       toast.success('AI comparison generated')
     } catch (error) {
       toast.error('Failed to generate comparison')
+    } finally {
+      setIsLoadingComparison(false)
     }
   }
 
@@ -206,6 +214,7 @@ export function PatientExperience({
             onExplain={handleExplain}
             onAddToComparison={handleAddToComparison}
             patientLocation={patientLocation || null}
+            loadingExplainId={loadingExplainId}
           />
         </TabsContent>
 
@@ -215,6 +224,7 @@ export function PatientExperience({
             onRemove={handleRemoveFromComparison}
             onGetAIComparison={handleGetAIComparison}
             aiComparison={aiComparison}
+            isLoadingComparison={isLoadingComparison}
           />
         </TabsContent>
 

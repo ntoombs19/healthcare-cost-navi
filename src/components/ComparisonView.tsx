@@ -1,4 +1,4 @@
-import { X, Sparkle, NavigationArrow } from '@phosphor-icons/react'
+import { X, Sparkle, NavigationArrow, CircleNotch } from '@phosphor-icons/react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +13,7 @@ interface ComparisonViewProps {
   onRemove: (id: string) => void
   onGetAIComparison: () => void
   aiComparison?: string
+  isLoadingComparison?: boolean
 }
 
 export function ComparisonView({
@@ -20,6 +21,7 @@ export function ComparisonView({
   onRemove,
   onGetAIComparison,
   aiComparison,
+  isLoadingComparison,
 }: ComparisonViewProps) {
   if (items.length === 0) {
     return (
@@ -63,8 +65,16 @@ export function ComparisonView({
                   by choosing lowest cost option
                 </p>
               </div>
-              <Button onClick={onGetAIComparison} variant="outline">
-                <Sparkle size={16} className="mr-2" />
+              <Button 
+                onClick={onGetAIComparison} 
+                variant="outline"
+                disabled={isLoadingComparison}
+              >
+                {isLoadingComparison ? (
+                  <CircleNotch size={16} className="mr-2 animate-spin" />
+                ) : (
+                  <Sparkle size={16} className="mr-2" />
+                )}
                 Get AI Analysis
               </Button>
             </div>
@@ -72,7 +82,16 @@ export function ComparisonView({
         </Card>
       )}
 
-      {aiComparison && (
+      {isLoadingComparison && (
+        <Alert className="border-accent/20 bg-accent/5">
+          <CircleNotch size={16} className="text-accent animate-spin" />
+          <AlertDescription className="ml-2">
+            Analyzing your options with AI...
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {aiComparison && !isLoadingComparison && (
         <Alert className="border-accent/20 bg-accent/5">
           <Sparkle size={16} className="text-accent" weight="fill" />
           <AlertDescription className="ml-2">
