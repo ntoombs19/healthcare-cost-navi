@@ -208,18 +208,20 @@ export function generate417MockData(): PricingRecord[] {
   const planTypes: Array<'PPO' | 'HMO' | 'EPO' | 'POS' | 'HDHP'> = ['PPO', 'HMO', 'EPO', 'POS', 'HDHP']
 
   const locations = [
-    'Springfield, MO',
-    'Nixa, MO',
-    'Ozark, MO',
-    'Republic, MO',
-    'Branson, MO',
-    'Joplin, MO'
+    { city: 'Springfield', state: 'MO', zips: ['65807', '65810', '65804', '65802', '65809'] },
+    { city: 'Nixa', state: 'MO', zips: ['65714'] },
+    { city: 'Ozark', state: 'MO', zips: ['65721'] },
+    { city: 'Republic', state: 'MO', zips: ['65738'] },
+    { city: 'Branson', state: 'MO', zips: ['65616', '65615'] },
+    { city: 'Joplin', state: 'MO', zips: ['64801', '64804'] }
   ]
 
   const records: PricingRecord[] = []
 
   providers.forEach(provider => {
     const providerLocation = locations[Math.floor(Math.random() * locations.length)]
+    const providerZip = providerLocation.zips[Math.floor(Math.random() * providerLocation.zips.length)]
+    const locationString = `${providerLocation.city}, ${providerLocation.state} ${providerZip}`
     
     procedures.forEach(procedure => {
       const shouldInclude = Math.random() > 0.3
@@ -256,7 +258,7 @@ export function generate417MockData(): PricingRecord[] {
           insuranceCarrier: carrier,
           planType: planType,
           networkStatus: networkStatus,
-          location: providerLocation,
+          location: locationString,
           description: `${procedure.name} at ${provider}`
         })
       })
@@ -271,7 +273,7 @@ export function generate417MockData(): PricingRecord[] {
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
         networkStatus: 'not-applicable',
-        location: providerLocation,
+        location: locationString,
         description: `${procedure.name} at ${provider}`
       })
     })
@@ -384,12 +386,12 @@ export function generate816MockData(): PricingRecord[] {
   ]
 
   const locations = [
-    'Kansas City, MO',
-    'Independence, MO',
-    'Lee\'s Summit, MO',
-    'Blue Springs, MO',
-    'Liberty, MO',
-    'Overland Park, KS'
+    { city: 'Kansas City', state: 'MO', zips: ['64111', '64108', '64109', '64110', '64114'] },
+    { city: 'Independence', state: 'MO', zips: ['64050', '64052', '64055'] },
+    { city: 'Lee\'s Summit', state: 'MO', zips: ['64063', '64064', '64081'] },
+    { city: 'Blue Springs', state: 'MO', zips: ['64014', '64015'] },
+    { city: 'Liberty', state: 'MO', zips: ['64068'] },
+    { city: 'Overland Park', state: 'KS', zips: ['66204', '66212', '66223'] }
   ]
 
   return generateRegionalMockData('mock-816-data', providers, locations, 1.15)
@@ -422,12 +424,12 @@ export function generate573MockData(): PricingRecord[] {
   ]
 
   const locations = [
-    'Columbia, MO',
-    'Jefferson City, MO',
-    'Rolla, MO',
-    'Fulton, MO',
-    'Moberly, MO',
-    'Mexico, MO'
+    { city: 'Columbia', state: 'MO', zips: ['65201', '65202', '65203'] },
+    { city: 'Jefferson City', state: 'MO', zips: ['65101', '65109'] },
+    { city: 'Rolla', state: 'MO', zips: ['65401'] },
+    { city: 'Fulton', state: 'MO', zips: ['65251'] },
+    { city: 'Moberly', state: 'MO', zips: ['65270'] },
+    { city: 'Mexico', state: 'MO', zips: ['65265'] }
   ]
 
   return generateRegionalMockData('mock-573-data', providers, locations, 1.08)
@@ -460,12 +462,12 @@ export function generate479MockData(): PricingRecord[] {
   ]
 
   const locations = [
-    'Fayetteville, AR',
-    'Bentonville, AR',
-    'Rogers, AR',
-    'Springdale, AR',
-    'Fort Smith, AR',
-    'Siloam Springs, AR'
+    { city: 'Fayetteville', state: 'AR', zips: ['72701', '72703', '72704'] },
+    { city: 'Bentonville', state: 'AR', zips: ['72712', '72713'] },
+    { city: 'Rogers', state: 'AR', zips: ['72756', '72758'] },
+    { city: 'Springdale', state: 'AR', zips: ['72762', '72764'] },
+    { city: 'Fort Smith', state: 'AR', zips: ['72901', '72903'] },
+    { city: 'Siloam Springs', state: 'AR', zips: ['72761'] }
   ]
 
   return generateRegionalMockData('mock-479-data', providers, locations, 0.92)
@@ -498,12 +500,12 @@ export function generate918MockData(): PricingRecord[] {
   ]
 
   const locations = [
-    'Tulsa, OK',
-    'Broken Arrow, OK',
-    'Owasso, OK',
-    'Bartlesville, OK',
-    'Claremore, OK',
-    'Sand Springs, OK'
+    { city: 'Tulsa', state: 'OK', zips: ['74133', '74114', '74105', '74145', '74135'] },
+    { city: 'Broken Arrow', state: 'OK', zips: ['74012', '74014'] },
+    { city: 'Owasso', state: 'OK', zips: ['74055'] },
+    { city: 'Bartlesville', state: 'OK', zips: ['74003', '74006'] },
+    { city: 'Claremore', state: 'OK', zips: ['74017', '74019'] },
+    { city: 'Sand Springs', state: 'OK', zips: ['74063'] }
   ]
 
   return generateRegionalMockData('mock-918-data', providers, locations, 0.96)
@@ -524,7 +526,7 @@ export function get918MockDataSource() {
 function generateRegionalMockData(
   sourceId: string,
   providers: string[],
-  locations: string[],
+  locations: Array<{ city: string; state: string; zips: string[] }>,
   pricingMultiplier: number
 ): PricingRecord[] {
   const procedures = [
@@ -597,6 +599,8 @@ function generateRegionalMockData(
 
   providers.forEach(provider => {
     const providerLocation = locations[Math.floor(Math.random() * locations.length)]
+    const providerZip = providerLocation.zips[Math.floor(Math.random() * providerLocation.zips.length)]
+    const locationString = `${providerLocation.city}, ${providerLocation.state} ${providerZip}`
     
     procedures.forEach(procedure => {
       const shouldInclude = Math.random() > 0.3
@@ -634,7 +638,7 @@ function generateRegionalMockData(
           insuranceCarrier: carrier,
           planType: planType,
           networkStatus: networkStatus,
-          location: providerLocation,
+          location: locationString,
           description: `${procedure.name} at ${provider}`
         })
       })
@@ -649,7 +653,7 @@ function generateRegionalMockData(
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
         networkStatus: 'not-applicable',
-        location: providerLocation,
+        location: locationString,
         description: `${procedure.name} at ${provider}`
       })
     })
