@@ -27,8 +27,11 @@ export function MyPlan() {
   const [isInitialLoad, setIsInitialLoad] = useState(true)
 
   useEffect(() => {
-    setIsInitialLoad(false)
-  }, [])
+    const timer = setTimeout(() => {
+      setIsInitialLoad(false)
+    }, 100)
+    return () => clearTimeout(timer)
+  }, [healthPlan])
 
   const handleEditOpen = () => {
     setEditForm(healthPlan || {
