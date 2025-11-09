@@ -253,7 +253,7 @@ export function PatientExperience({
             <span className="hidden sm:inline">Compare Options</span>
             <span className="sm:hidden">Compare</span>
             {comparisonItems.length > 0 && (
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-medium">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white text-xs font-medium">
                 {comparisonItems.length}
               </span>
             )}
