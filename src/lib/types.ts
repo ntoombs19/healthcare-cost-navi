@@ -15,6 +15,10 @@ export interface DataSource {
   errorMessage?: string
 }
 
+export type PlanType = 'PPO' | 'HMO' | 'EPO' | 'POS' | 'HDHP'
+
+export type NetworkStatus = 'in-network' | 'out-of-network' | 'not-applicable'
+
 export interface PricingRecord {
   id: string
   sourceId: string
@@ -25,6 +29,9 @@ export interface PricingRecord {
   negotiatedRate?: number
   cashPrice?: number
   insurancePlan?: string
+  insuranceCarrier?: string
+  planType?: PlanType
+  networkStatus?: NetworkStatus
   location?: string
   description?: string
 }
@@ -58,6 +65,7 @@ export interface ChatMessage {
 export interface HealthPlan {
   planName: string
   insuranceCarrier: string
+  planType?: PlanType
   policyNumber: string
   groupNumber?: string
   deductible: {

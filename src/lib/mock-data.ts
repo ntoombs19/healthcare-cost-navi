@@ -78,16 +78,18 @@ export function generate417MockData(): PricingRecord[] {
     { name: 'Allergy Testing - Skin', cpt: '95004', basePrice: 350, variance: 0.25 }
   ]
 
-  const insurancePlans = [
-    'Blue Cross Blue Shield PPO',
-    'UnitedHealthcare PPO',
-    'Cigna PPO',
-    'Aetna PPO',
-    'Humana PPO',
-    'Anthem Blue Cross',
-    'Medicare Advantage',
+  const insuranceCarriers = [
+    'Blue Cross Blue Shield',
+    'UnitedHealthcare',
+    'Cigna',
+    'Aetna',
+    'Humana',
+    'Anthem',
+    'Medicare',
     'Medicaid'
   ]
+
+  const planTypes: Array<'PPO' | 'HMO' | 'EPO' | 'POS' | 'HDHP'> = ['PPO', 'HMO', 'EPO', 'POS', 'HDHP']
 
   const locations = [
     'Springfield, MO',
@@ -113,11 +115,16 @@ export function generate417MockData(): PricingRecord[] {
       const cashVariance = 0.85 + Math.random() * 0.3
       const cashPrice = Math.round(procedure.basePrice * cashVariance)
 
-      insurancePlans.forEach(plan => {
+      insuranceCarriers.forEach(carrier => {
         const shouldIncludePlan = Math.random() > 0.4
         if (!shouldIncludePlan) return
 
-        const planVariance = 0.9 + Math.random() * 0.2
+        const planType = planTypes[Math.floor(Math.random() * planTypes.length)]
+        const networkStatus: 'in-network' | 'out-of-network' = Math.random() > 0.3 ? 'in-network' : 'out-of-network'
+        
+        const planVariance = networkStatus === 'in-network' 
+          ? 0.85 + Math.random() * 0.15 
+          : 1.15 + Math.random() * 0.35
         const planRate = Math.round(negotiatedRate * planVariance)
 
         records.push({
@@ -129,7 +136,10 @@ export function generate417MockData(): PricingRecord[] {
           cptCode: procedure.cpt,
           negotiatedRate: planRate,
           cashPrice: cashPrice,
-          insurancePlan: plan,
+          insurancePlan: `${carrier} ${planType}`,
+          insuranceCarrier: carrier,
+          planType: planType,
+          networkStatus: networkStatus,
           location: providerLocation,
           description: `${procedure.name} at ${provider}`
         })
@@ -144,6 +154,7 @@ export function generate417MockData(): PricingRecord[] {
         cptCode: procedure.cpt,
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
+        networkStatus: 'not-applicable',
         location: providerLocation,
         description: `${procedure.name} at ${provider}`
       })
@@ -181,11 +192,16 @@ export function generate417MockData(): PricingRecord[] {
       const cashVariance = 0.85 + Math.random() * 0.3
       const cashPrice = Math.round(procedure.basePrice * cashVariance)
 
-      insurancePlans.forEach(plan => {
+      insuranceCarriers.forEach(carrier => {
         const shouldIncludePlan = Math.random() > 0.5
         if (!shouldIncludePlan) return
 
-        const planVariance = 0.9 + Math.random() * 0.2
+        const planType = planTypes[Math.floor(Math.random() * planTypes.length)]
+        const networkStatus: 'in-network' | 'out-of-network' = Math.random() > 0.25 ? 'in-network' : 'out-of-network'
+        
+        const planVariance = networkStatus === 'in-network' 
+          ? 0.85 + Math.random() * 0.15 
+          : 1.15 + Math.random() * 0.35
         const planRate = Math.round(negotiatedRate * planVariance)
 
         records.push({
@@ -197,7 +213,10 @@ export function generate417MockData(): PricingRecord[] {
           cptCode: procedure.cpt,
           negotiatedRate: planRate,
           cashPrice: cashPrice,
-          insurancePlan: plan,
+          insurancePlan: `${carrier} ${planType}`,
+          insuranceCarrier: carrier,
+          planType: planType,
+          networkStatus: networkStatus,
           location: 'Telehealth - Virtual Visit',
           description: `${procedure.name} via telehealth with ${provider}`
         })
@@ -212,6 +231,7 @@ export function generate417MockData(): PricingRecord[] {
         cptCode: procedure.cpt,
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
+        networkStatus: 'not-applicable',
         location: 'Telehealth - Virtual Visit',
         description: `${procedure.name} via telehealth with ${provider}`
       })
@@ -444,16 +464,18 @@ function generateRegionalMockData(
     { name: 'Allergy Testing - Skin', cpt: '95004', basePrice: 350, variance: 0.25 }
   ]
 
-  const insurancePlans = [
-    'Blue Cross Blue Shield PPO',
-    'UnitedHealthcare PPO',
-    'Cigna PPO',
-    'Aetna PPO',
-    'Humana PPO',
-    'Anthem Blue Cross',
-    'Medicare Advantage',
+  const insuranceCarriers = [
+    'Blue Cross Blue Shield',
+    'UnitedHealthcare',
+    'Cigna',
+    'Aetna',
+    'Humana',
+    'Anthem',
+    'Medicare',
     'Medicaid'
   ]
+
+  const planTypes: Array<'PPO' | 'HMO' | 'EPO' | 'POS' | 'HDHP'> = ['PPO', 'HMO', 'EPO', 'POS', 'HDHP']
 
   const records: PricingRecord[] = []
 
@@ -471,11 +493,16 @@ function generateRegionalMockData(
       const cashVariance = 0.85 + Math.random() * 0.3
       const cashPrice = Math.round(adjustedBasePrice * cashVariance)
 
-      insurancePlans.forEach(plan => {
+      insuranceCarriers.forEach(carrier => {
         const shouldIncludePlan = Math.random() > 0.4
         if (!shouldIncludePlan) return
 
-        const planVariance = 0.9 + Math.random() * 0.2
+        const planType = planTypes[Math.floor(Math.random() * planTypes.length)]
+        const networkStatus: 'in-network' | 'out-of-network' = Math.random() > 0.3 ? 'in-network' : 'out-of-network'
+        
+        const planVariance = networkStatus === 'in-network' 
+          ? 0.85 + Math.random() * 0.15 
+          : 1.15 + Math.random() * 0.35
         const planRate = Math.round(negotiatedRate * planVariance)
 
         records.push({
@@ -487,7 +514,10 @@ function generateRegionalMockData(
           cptCode: procedure.cpt,
           negotiatedRate: planRate,
           cashPrice: cashPrice,
-          insurancePlan: plan,
+          insurancePlan: `${carrier} ${planType}`,
+          insuranceCarrier: carrier,
+          planType: planType,
+          networkStatus: networkStatus,
           location: providerLocation,
           description: `${procedure.name} at ${provider}`
         })
@@ -502,6 +532,7 @@ function generateRegionalMockData(
         cptCode: procedure.cpt,
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
+        networkStatus: 'not-applicable',
         location: providerLocation,
         description: `${procedure.name} at ${provider}`
       })
@@ -551,11 +582,16 @@ function generateRegionalMockData(
       const cashVariance = 0.85 + Math.random() * 0.3
       const cashPrice = Math.round(adjustedBasePrice * cashVariance)
 
-      insurancePlans.forEach(plan => {
+      insuranceCarriers.forEach(carrier => {
         const shouldIncludePlan = Math.random() > 0.5
         if (!shouldIncludePlan) return
 
-        const planVariance = 0.9 + Math.random() * 0.2
+        const planType = planTypes[Math.floor(Math.random() * planTypes.length)]
+        const networkStatus: 'in-network' | 'out-of-network' = Math.random() > 0.25 ? 'in-network' : 'out-of-network'
+        
+        const planVariance = networkStatus === 'in-network' 
+          ? 0.85 + Math.random() * 0.15 
+          : 1.15 + Math.random() * 0.35
         const planRate = Math.round(negotiatedRate * planVariance)
 
         records.push({
@@ -567,7 +603,10 @@ function generateRegionalMockData(
           cptCode: procedure.cpt,
           negotiatedRate: planRate,
           cashPrice: cashPrice,
-          insurancePlan: plan,
+          insurancePlan: `${carrier} ${planType}`,
+          insuranceCarrier: carrier,
+          planType: planType,
+          networkStatus: networkStatus,
           location: 'Telehealth - Virtual Visit',
           description: `${procedure.name} via telehealth with ${provider}`
         })
@@ -582,6 +621,7 @@ function generateRegionalMockData(
         cptCode: procedure.cpt,
         negotiatedRate: negotiatedRate,
         cashPrice: cashPrice,
+        networkStatus: 'not-applicable',
         location: 'Telehealth - Virtual Visit',
         description: `${procedure.name} via telehealth with ${provider}`
       })

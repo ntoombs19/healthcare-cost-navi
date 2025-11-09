@@ -3,9 +3,11 @@ import { useKV } from '@github/spark/hooks'
 import { Shield, CreditCard, CalendarBlank, Pencil, Plus, Check, X, Scan, Sparkle, MagnifyingGlass } from '@phosphor-icons/react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { InsuranceCardUpload } from '@/components/InsuranceCardUpload'
@@ -264,7 +266,17 @@ export function MyPlan() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-xl font-semibold mb-1">{healthPlan.planName}</h3>
-          <p className="text-sm text-muted-foreground">{healthPlan.insuranceCarrier}</p>
+          <div className="flex items-center gap-2">
+            <p className="text-sm text-muted-foreground">{healthPlan.insuranceCarrier}</p>
+            {healthPlan.planType && (
+              <>
+                <span className="text-sm text-muted-foreground">•</span>
+                <Badge variant="outline" className="text-xs">
+                  {healthPlan.planType}
+                </Badge>
+              </>
+            )}
+          </div>
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={() => setIsUploadOpen(true)} className="gap-2">
@@ -534,6 +546,24 @@ function PlanForm({
               onChange={(e) => setEditForm({ ...editForm, insuranceCarrier: e.target.value })}
               placeholder="e.g., Blue Cross Blue Shield"
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="plan-type">Plan Type</Label>
+            <Select
+              value={editForm.planType || ''}
+              onValueChange={(value) => setEditForm({ ...editForm, planType: value as any })}
+            >
+              <SelectTrigger id="plan-type">
+                <SelectValue placeholder="Select plan type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PPO">PPO (Preferred Provider Organization)</SelectItem>
+                <SelectItem value="HMO">HMO (Health Maintenance Organization)</SelectItem>
+                <SelectItem value="EPO">EPO (Exclusive Provider Organization)</SelectItem>
+                <SelectItem value="POS">POS (Point of Service)</SelectItem>
+                <SelectItem value="HDHP">HDHP (High Deductible Health Plan)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label htmlFor="policy">Policy Number *</Label>

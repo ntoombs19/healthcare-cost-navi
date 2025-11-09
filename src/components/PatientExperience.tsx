@@ -9,7 +9,7 @@ import { ComparisonView } from '@/components/ComparisonView'
 import { LocationInput } from '@/components/LocationInput'
 import { ChatFlyout } from '@/components/ChatFlyout'
 import { MyPlan } from '@/components/MyPlan'
-import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation } from '@/lib/types'
+import type { DataSource, PricingRecord, ChatMessage, ComparisonItem, PatientLocation, HealthPlan } from '@/lib/types'
 import { explainCostBreakdown, compareProviders, queryAIAssistant } from '@/lib/ai-utils'
 import { calculateDistance } from '@/lib/location-utils'
 
@@ -31,6 +31,7 @@ export function PatientExperience({
   setComparisonItems,
 }: PatientExperienceProps) {
   const [patientLocation, setPatientLocation] = useKV<PatientLocation | null>('patient-location', null)
+  const [healthPlan, setHealthPlan] = useKV<HealthPlan | null>('health-plan', null)
   const [locationCollapsed, setLocationCollapsed] = useKV<boolean>('location-collapsed', false)
   const [searchResults, setSearchResults] = useState<PricingRecord[]>([])
   const [searchQuery, setSearchQuery] = useState<string>('')
@@ -268,6 +269,7 @@ export function PatientExperience({
             comparisonItems={comparisonItems}
             patientLocation={patientLocation || null}
             loadingExplainId={loadingExplainId}
+            healthPlan={healthPlan}
           />
         </TabsContent>
 
