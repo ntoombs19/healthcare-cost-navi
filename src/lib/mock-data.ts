@@ -19,7 +19,10 @@ export function generate417MockData(): PricingRecord[] {
     'CoxHealth Telehealth Services',
     'Teladoc Health',
     'Amwell Virtual Visits',
-    'MDLIVE Online Care'
+    'MDLIVE Online Care',
+    'Doctor on Demand',
+    'K Health Virtual Care',
+    'PlushCare Telehealth'
   ]
 
   const procedures = [
@@ -148,17 +151,26 @@ export function generate417MockData(): PricingRecord[] {
   })
 
   const telehealthProcedures = [
-    { name: 'Office Visit - New Patient', cpt: '99203', basePrice: 160, variance: 0.20 },
-    { name: 'Office Visit - Established', cpt: '99213', basePrice: 100, variance: 0.18 },
-    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 220, variance: 0.20 },
-    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 150, variance: 0.18 },
-    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 300, variance: 0.22 },
-    { name: 'Medication Management', cpt: '99214', basePrice: 180, variance: 0.20 },
-    { name: 'Nutrition Counseling', cpt: '97802', basePrice: 130, variance: 0.18 },
-    { name: 'Diabetes Education', cpt: '98960', basePrice: 140, variance: 0.20 },
-    { name: 'Chronic Care Management', cpt: '99490', basePrice: 85, variance: 0.15 },
-    { name: 'Dermatology Consultation', cpt: '99202', basePrice: 160, variance: 0.20 },
-    { name: 'Physical Therapy - Virtual', cpt: '97110', basePrice: 130, variance: 0.22 }
+    { name: 'Telehealth Office Visit - New Patient', cpt: '99203', basePrice: 140, variance: 0.20 },
+    { name: 'Telehealth Office Visit - Established', cpt: '99213', basePrice: 85, variance: 0.18 },
+    { name: 'Telehealth Urgent Care Visit', cpt: '99214', basePrice: 110, variance: 0.22 },
+    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 200, variance: 0.20 },
+    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 135, variance: 0.18 },
+    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 275, variance: 0.22 },
+    { name: 'Medication Management - Telehealth', cpt: '99214', basePrice: 165, variance: 0.20 },
+    { name: 'Behavioral Health Therapy', cpt: '90837', basePrice: 180, variance: 0.20 },
+    { name: 'Nutrition Counseling - Virtual', cpt: '97802', basePrice: 115, variance: 0.18 },
+    { name: 'Diabetes Education - Virtual', cpt: '98960', basePrice: 125, variance: 0.20 },
+    { name: 'Chronic Care Management', cpt: '99490', basePrice: 75, variance: 0.15 },
+    { name: 'Dermatology Consultation - Telehealth', cpt: '99202', basePrice: 145, variance: 0.20 },
+    { name: 'Physical Therapy - Virtual Session', cpt: '97110', basePrice: 120, variance: 0.22 },
+    { name: 'Occupational Therapy - Virtual', cpt: '97165', basePrice: 130, variance: 0.22 },
+    { name: 'Lactation Consultation - Virtual', cpt: '99213', basePrice: 95, variance: 0.18 },
+    { name: 'Smoking Cessation Counseling', cpt: '99406', basePrice: 70, variance: 0.15 },
+    { name: 'Weight Management Consultation', cpt: '97804', basePrice: 105, variance: 0.18 },
+    { name: 'Allergy Consultation - Virtual', cpt: '99203', basePrice: 155, variance: 0.20 },
+    { name: 'Sleep Medicine Consultation', cpt: '99203', basePrice: 170, variance: 0.22 },
+    { name: 'Pain Management Consultation', cpt: '99203', basePrice: 180, variance: 0.22 }
   ]
 
   telehealthProviders.forEach(provider => {
@@ -501,21 +513,33 @@ function generateRegionalMockData(
     'Amwell Virtual Visits',
     'MDLIVE Online Care',
     'Doctor on Demand',
-    'PlushCare Telehealth'
+    'PlushCare Telehealth',
+    'K Health Virtual Care',
+    '98point6 Virtual Clinic',
+    'Ro Telehealth'
   ]
 
   const telehealthProcedures = [
-    { name: 'Office Visit - New Patient', cpt: '99203', basePrice: 160, variance: 0.20 },
-    { name: 'Office Visit - Established', cpt: '99213', basePrice: 100, variance: 0.18 },
-    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 220, variance: 0.20 },
-    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 150, variance: 0.18 },
-    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 300, variance: 0.22 },
-    { name: 'Medication Management', cpt: '99214', basePrice: 180, variance: 0.20 },
-    { name: 'Nutrition Counseling', cpt: '97802', basePrice: 130, variance: 0.18 },
-    { name: 'Diabetes Education', cpt: '98960', basePrice: 140, variance: 0.20 },
-    { name: 'Chronic Care Management', cpt: '99490', basePrice: 85, variance: 0.15 },
-    { name: 'Dermatology Consultation', cpt: '99202', basePrice: 160, variance: 0.20 },
-    { name: 'Physical Therapy - Virtual', cpt: '97110', basePrice: 130, variance: 0.22 }
+    { name: 'Telehealth Office Visit - New Patient', cpt: '99203', basePrice: 140, variance: 0.20 },
+    { name: 'Telehealth Office Visit - Established', cpt: '99213', basePrice: 85, variance: 0.18 },
+    { name: 'Telehealth Urgent Care Visit', cpt: '99214', basePrice: 110, variance: 0.22 },
+    { name: 'Mental Health Counseling - Initial', cpt: '90791', basePrice: 200, variance: 0.20 },
+    { name: 'Mental Health Counseling - Follow-up', cpt: '90834', basePrice: 135, variance: 0.18 },
+    { name: 'Psychiatry Consultation', cpt: '90792', basePrice: 275, variance: 0.22 },
+    { name: 'Medication Management - Telehealth', cpt: '99214', basePrice: 165, variance: 0.20 },
+    { name: 'Behavioral Health Therapy', cpt: '90837', basePrice: 180, variance: 0.20 },
+    { name: 'Nutrition Counseling - Virtual', cpt: '97802', basePrice: 115, variance: 0.18 },
+    { name: 'Diabetes Education - Virtual', cpt: '98960', basePrice: 125, variance: 0.20 },
+    { name: 'Chronic Care Management', cpt: '99490', basePrice: 75, variance: 0.15 },
+    { name: 'Dermatology Consultation - Telehealth', cpt: '99202', basePrice: 145, variance: 0.20 },
+    { name: 'Physical Therapy - Virtual Session', cpt: '97110', basePrice: 120, variance: 0.22 },
+    { name: 'Occupational Therapy - Virtual', cpt: '97165', basePrice: 130, variance: 0.22 },
+    { name: 'Lactation Consultation - Virtual', cpt: '99213', basePrice: 95, variance: 0.18 },
+    { name: 'Smoking Cessation Counseling', cpt: '99406', basePrice: 70, variance: 0.15 },
+    { name: 'Weight Management Consultation', cpt: '97804', basePrice: 105, variance: 0.18 },
+    { name: 'Allergy Consultation - Virtual', cpt: '99203', basePrice: 155, variance: 0.20 },
+    { name: 'Sleep Medicine Consultation', cpt: '99203', basePrice: 170, variance: 0.22 },
+    { name: 'Pain Management Consultation', cpt: '99203', basePrice: 180, variance: 0.22 }
   ]
 
   telehealthProviders.forEach(provider => {

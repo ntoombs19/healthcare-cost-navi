@@ -259,6 +259,12 @@ export function SearchResults({
                       <Badge className={getSourceColor(sourceType)}>
                         {sourceType.replace('-', ' ')}
                       </Badge>
+                      {(record.location?.toLowerCase().includes('telehealth') || 
+                        record.location?.toLowerCase().includes('virtual')) && (
+                        <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 border-emerald-200">
+                          Telehealth
+                        </Badge>
+                      )}
                       {record.cptCode && (
                         <Badge variant="outline" className="font-mono text-xs">
                           {record.cptCode}
